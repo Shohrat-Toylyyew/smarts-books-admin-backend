@@ -12,41 +12,61 @@ datasource db {
   provider = "postgresql"
 }
 
+enum EbookFormat {
+  EPUB
+  PDF
+  MOBI
+  AZW3
+  FB2
+  DJVU
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+model User {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username      String            @unique
+  email         String            @unique
+  password      String
+  role          Role              @default(USER)
+  avatar        String?
+  uploadedFiles EbookFile[]
+  downloads     DownloadHistory[]
+  favorites     FavoriteBook[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
 model Author {
   id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nameEn        String
   nameRu        String
   nameTr        String
   nameTk        String
-  aboutAuthorEm String?
+  authorImage   String?
+  aboutAuthorEn String?
   aboutAuthorRu String?
   aboutAuthorTr String?
   aboutAuthorTk String?
   birthYear     Int
   deathYear     Int?
   books         Book[]
-}
+  series        Serie[]
 
-model Book {
-  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn      String
-  nameRu      String
-  nameTr      String
-  nameTk      String
-  aboutBookEn String?
-  aboutBookRu String?
-  aboutBookTr String?
-  aboutBookTk String?
-  serie       Serie?  @relation(fields: [serieId], references: [id])
-  serieId     String? @db.Uuid
-  author      Author? @relation(fields: [authorId], references: [id])
-  authorId    String? @db.Uuid
-  genre       Genre?  @relation(fields: [genreId], references: [id])
-  genreId     Int?
+  @@index([nameEn])
+  @@index([nameRu])
+  @@index([nameTk])
+  @@index([nameTr])
+  @@index([birthYear])
+  @@index([deathYear])
 }
 
 model Serie {
-  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   nameEn       String
   nameRu       String
   nameTr       String
@@ -56,6 +76,21 @@ model Serie {
   aboutSerieTr String?
   aboutSerieTk String?
   books        Book[]
+  startYear    Int?
+  endYear      Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  author   Author? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId String? @db.Uuid
+
+  @@index([nameEn])
+  @@index([nameRu])
+  @@index([nameTk])
+  @@index([nameTr])
+  @@index([authorId])
+  @@index([startYear])
+  @@index([endYear])
 }
 
 model Genre {
@@ -65,4 +100,94 @@ model Genre {
   nameTr String
   nameTk String
   books  Book[]
+
+  @@index([nameEn])
+  @@index([nameRu])
+  @@index([nameTk])
+  @@index([nameTr])
+}
+
+model Book {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameEn      String
+  nameRu      String
+  nameTr      String
+  nameTk      String
+  coverImage  String?
+  aboutBookEn String?
+  aboutBookRu String?
+  aboutBookTr String?
+  aboutBookTk String?
+  files       EbookFile[]
+  favoritedBy FavoriteBook[]
+  publishYear Int?
+
+  serie    Serie?  @relation(fields: [serieId], references: [id], onDelete: SetNull)
+  serieId  String? @db.Uuid
+  author   Author? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId String? @db.Uuid
+  genre    Genre?  @relation(fields: [genreId], references: [id], onDelete: SetNull)
+  genreId  Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nameEn])
+  @@index([nameRu])
+  @@index([nameTk])
+  @@index([nameTr])
+  @@index([publishYear])
+  @@index([authorId])
+  @@index([genreId])
+  @@index([serieId])
+}
+
+model FavoriteBook {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  bookId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@id([userId, bookId])
+}
+
+model EbookFile {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fileUrl      String
+  fileSizeByte BigInt
+  format       EbookFormat
+  language     String      @default("en")
+
+  isApproved    Boolean           @default(false)
+  downloads     DownloadHistory[]
+  downloadCount Int               @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  book       Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  bookId     String @db.Uuid
+  uploader   User   @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  uploaderId String @db.Uuid
+
+  @@index([uploaderId])
+  @@index([bookId])
+  @@index([isApproved])
+  @@index([format])
+  @@index([language])
+  @@index([downloadCount])
+}
+
+model DownloadHistory {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  downloadedAt DateTime @default(now())
+
+  ebookFile   EbookFile @relation(fields: [ebookFileId], references: [id], onDelete: Cascade)
+  ebookFileId String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String    @db.Uuid
+
+  @@index([userId, downloadedAt])
+  @@index([ebookFileId])
 }
