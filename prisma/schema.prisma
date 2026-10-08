@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Author {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameEn        String
+  nameRu        String
+  nameTr        String
+  nameTk        String
+  aboutAuthorEm String?
+  aboutAuthorRu String?
+  aboutAuthorTr String?
+  aboutAuthorTk String?
+  birthYear     Int
+  deathYear     Int?
+  books         Book[]
+}
+
+model Book {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameEn      String
+  nameRu      String
+  nameTr      String
+  nameTk      String
+  aboutBookEn String?
+  aboutBookRu String?
+  aboutBookTr String?
+  aboutBookTk String?
+  serie       Serie?  @relation(fields: [serieId], references: [id])
+  serieId     String? @db.Uuid
+  author      Author? @relation(fields: [authorId], references: [id])
+  authorId    String? @db.Uuid
+  genre       Genre?  @relation(fields: [genreId], references: [id])
+  genreId     Int?
+}
+
+model Serie {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameEn       String
+  nameRu       String
+  nameTr       String
+  nameTk       String
+  aboutSerieEn String?
+  aboutSerieRu String?
+  aboutSerieTr String?
+  aboutSerieTk String?
+  books        Book[]
+}
+
+model Genre {
+  id     Int    @id @default(autoincrement())
+  nameEn String
+  nameRu String
+  nameTr String
+  nameTk String
+  books  Book[]
+}

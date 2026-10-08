@@ -1,4 +1,5 @@
 allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': true
+  better-sqlite3: false
   prisma: true
