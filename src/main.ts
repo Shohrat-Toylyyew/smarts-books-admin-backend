@@ -30,6 +30,7 @@ async function bootstrap() {
   );
   // Needs the HTTP adapter, which is available once the application is created.
   app.useGlobalFilters(new FastifyPluginErrorFilter(app.getHttpAdapter()));
+
   app.enableShutdownHooks();
 
   await app.register(rateLimit, {

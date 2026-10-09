@@ -4,6 +4,6 @@ import { GenresController } from './genres.controller.js';
 
 @Module({
   controllers: [GenresController],
-  providers: [GenresService],
+  providers: [GenresService]
 })
 export class GenresModule {}

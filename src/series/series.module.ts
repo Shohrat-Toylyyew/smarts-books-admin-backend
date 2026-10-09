@@ -4,6 +4,6 @@ import { SeriesController } from './series.controller.js';
 
 @Module({
   controllers: [SeriesController],
-  providers: [SeriesService],
+  providers: [SeriesService]
 })
 export class SeriesModule {}

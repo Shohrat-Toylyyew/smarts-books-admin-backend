@@ -8,7 +8,7 @@ describe('SeriesController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SeriesController],
-      providers: [SeriesService],
+      providers: [SeriesService]
     }).compile();
 
     controller = module.get<SeriesController>(SeriesController);

@@ -4,6 +4,6 @@ import { BooksController } from './books.controller.js';
 
 @Module({
   controllers: [BooksController],
-  providers: [BooksService],
+  providers: [BooksService]
 })
 export class BooksModule {}

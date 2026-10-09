@@ -4,6 +4,6 @@ import { AuthorsController } from './authors.controller.js';
 
 @Module({
   controllers: [AuthorsController],
-  providers: [AuthorsService],
+  providers: [AuthorsService]
 })
 export class AuthorsModule {}
