@@ -1,0 +1,35 @@
+import { Module } from '@nestjs/common';
+import { AuthorsModule } from './authors/authors.module.js';
+import { BooksModule } from './books/books.module.js';
+import { UsersModule } from './users/users.module.js';
+import { GenresModule } from './genres/genres.module.js';
+import { SeriesModule } from './series/series.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { RouterModule } from '@nestjs/core';
+
+@Module({
+  imports: [
+    AuthModule,
+    AuthorsModule,
+    BooksModule,
+    GenresModule,
+    SeriesModule,
+    UsersModule,
+
+    RouterModule.register([
+      {
+        path: 'admin',
+        module: AdminModule,
+        children: [
+          AuthModule,
+          AuthorsModule,
+          BooksModule,
+          GenresModule,
+          SeriesModule,
+          UsersModule
+        ]
+      }
+    ])
+  ]
+})
+export class AdminModule {}
