@@ -6,6 +6,7 @@ import { GenresModule } from './genres/genres.module.js';
 import { SeriesModule } from './series/series.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { RouterModule } from '@nestjs/core';
+import { AdminsModule } from './admins/admins.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { RouterModule } from '@nestjs/core';
     GenresModule,
     SeriesModule,
     UsersModule,
+    AdminsModule,
 
     RouterModule.register([
       {
@@ -26,7 +28,8 @@ import { RouterModule } from '@nestjs/core';
           BooksModule,
           GenresModule,
           SeriesModule,
-          UsersModule
+          UsersModule,
+          AdminsModule
         ]
       }
     ])
