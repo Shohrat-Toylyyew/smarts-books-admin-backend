@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Role } from '../../../generated/prisma/enums.js';
 
 export class Admin {
-  @ApiProperty({ example: 'uuid', type: 'string' })
+  @ApiProperty({ example: 'uuid', type: 'string', format: 'uuid' })
   id: string;
 
   @ApiProperty({ example: 'a_amanow', type: 'string' })

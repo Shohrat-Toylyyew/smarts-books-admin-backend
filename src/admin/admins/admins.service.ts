@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  OnModuleInit
+} from '@nestjs/common';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
 import { UpdateAdminDto } from './dto/update-admin.dto.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -11,8 +16,10 @@ import {
   GetAllAdminsResponse
 } from './entities/get-all-admins.response.js';
 import { Admin } from './entities/admin.entity.js';
+import { CreateAdminResponse } from './entities/create-admin.response.js';
 
 const SALT_ROUNDS = 10;
+const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 
 const ADMIN_SELECT = {
   id: true,
@@ -70,10 +77,6 @@ export class AdminsService implements OnModuleInit {
     Logger.log(`Superadmin "${username}" created`, 'AdminsService');
   }
 
-  create(createAdminDto: CreateAdminDto) {
-    return 'This action adds a new admin';
-  }
-
   async findAll(query: GetAdminsQueryDto) {
     const { page, limit, search } = query;
     const skip = (page - 1) * limit;
@@ -108,6 +111,36 @@ export class AdminsService implements OnModuleInit {
     });
   }
 
+  async create(dto: CreateAdminDto): Promise<CreateAdminResponse> {
+    const username = dto.username.trim();
+    const fullName = dto.fullName.trim();
+
+    try {
+      const adminUser = await this.prisma.adminUser.create({
+        data: {
+          username,
+          fullName,
+          password: await hash(dto.password, SALT_ROUNDS),
+          role: dto.role,
+          status: true
+        },
+        select: ADMIN_SELECT
+      });
+
+      return new CreateAdminResponse({
+        status: 'success',
+        message: 'Successfully created admin',
+        data: new Admin(adminUser)
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintViolation(error)) {
+        throw new ConflictException('Username is already taken');
+      }
+
+      throw error;
+    }
+  }
+
   findOne(id: number) {
     return `This action returns a #${id} admin`;
   }
@@ -118,5 +151,14 @@ export class AdminsService implements OnModuleInit {
 
   remove(id: number) {
     return `This action removes a #${id} admin`;
+  }
+
+  private isUniqueConstraintViolation(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: unknown }).code === UNIQUE_CONSTRAINT_VIOLATION
+    );
   }
 }

@@ -15,6 +15,8 @@ import { UpdateAdminDto } from './dto/update-admin.dto.js';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -23,6 +25,7 @@ import {
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard.js';
 import { GetAdminsQueryDto } from './dto/get-admins-query.dto.js';
 import { GetAllAdminsResponse } from './entities/get-all-admins.response.js';
+import { CreateAdminResponse } from './entities/create-admin.response.js';
 
 @ApiTags('Admin - Admins')
 @ApiBearerAuth('access-token')
@@ -47,7 +50,14 @@ export class AdminsController {
     return this.adminsService.findAll(query);
   }
 
-  @Post()
+  @Post('create')
+  @ApiOperation({ summary: 'Create an admin panel user' })
+  @ApiCreatedResponse({
+    type: CreateAdminResponse,
+    description: 'Successfully created admin user'
+  })
+  @ApiBadRequestResponse({ description: 'Payload validation failed' })
+  @ApiConflictResponse({ description: 'Username is already taken' })
   create(@Body() createAdminDto: CreateAdminDto) {
     return this.adminsService.create(createAdminDto);
   }
