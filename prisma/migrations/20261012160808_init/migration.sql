@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "EbookFormat" AS ENUM ('EPUB', 'PDF', 'MOBI', 'AZW3', 'FB2', 'DJVU');
+CREATE TYPE "BookFormat" AS ENUM ('EPUB', 'PDF', 'MOBI', 'AZW3', 'FB2', 'DJVU');
 
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('MODERATOR', 'ADMIN', 'SUPERADMIN');
@@ -7,9 +7,9 @@ CREATE TYPE "Role" AS ENUM ('MODERATOR', 'ADMIN', 'SUPERADMIN');
 -- CreateTable
 CREATE TABLE "users" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "username" TEXT NOT NULL,
-    "fullName" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
+    "username" VARCHAR(150) NOT NULL,
+    "fullName" VARCHAR(255) NOT NULL,
+    "email" VARCHAR(255) NOT NULL,
     "password" TEXT NOT NULL,
     "avatar" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -21,8 +21,8 @@ CREATE TABLE "users" (
 -- CreateTable
 CREATE TABLE "admin-users" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "username" TEXT NOT NULL,
-    "fullName" TEXT NOT NULL,
+    "username" VARCHAR(100) NOT NULL,
+    "fullName" VARCHAR(255) NOT NULL,
     "password" TEXT NOT NULL,
     "avatar" TEXT,
     "role" "Role" NOT NULL,
@@ -36,10 +36,10 @@ CREATE TABLE "admin-users" (
 -- CreateTable
 CREATE TABLE "authors" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "nameEn" TEXT NOT NULL,
-    "nameRu" TEXT NOT NULL,
-    "nameTr" TEXT NOT NULL,
-    "nameTk" TEXT NOT NULL,
+    "nameEn" VARCHAR(255) NOT NULL,
+    "nameRu" VARCHAR(255) NOT NULL,
+    "nameTr" VARCHAR(255) NOT NULL,
+    "nameTk" VARCHAR(255) NOT NULL,
     "authorImage" TEXT,
     "aboutAuthorEn" TEXT,
     "aboutAuthorRu" TEXT,
@@ -54,10 +54,10 @@ CREATE TABLE "authors" (
 -- CreateTable
 CREATE TABLE "series" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "nameEn" TEXT NOT NULL,
-    "nameRu" TEXT NOT NULL,
-    "nameTr" TEXT NOT NULL,
-    "nameTk" TEXT NOT NULL,
+    "nameEn" VARCHAR(255) NOT NULL,
+    "nameRu" VARCHAR(255) NOT NULL,
+    "nameTr" VARCHAR(255) NOT NULL,
+    "nameTk" VARCHAR(255) NOT NULL,
     "aboutSerieEn" TEXT,
     "aboutSerieRu" TEXT,
     "aboutSerieTr" TEXT,
@@ -74,10 +74,10 @@ CREATE TABLE "series" (
 -- CreateTable
 CREATE TABLE "genres" (
     "id" SERIAL NOT NULL,
-    "nameEn" TEXT NOT NULL,
-    "nameRu" TEXT NOT NULL,
-    "nameTr" TEXT NOT NULL,
-    "nameTk" TEXT NOT NULL,
+    "nameEn" VARCHAR(150) NOT NULL,
+    "nameRu" VARCHAR(150) NOT NULL,
+    "nameTr" VARCHAR(150) NOT NULL,
+    "nameTk" VARCHAR(150) NOT NULL,
 
     CONSTRAINT "genres_pkey" PRIMARY KEY ("id")
 );
@@ -85,10 +85,10 @@ CREATE TABLE "genres" (
 -- CreateTable
 CREATE TABLE "books" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "nameEn" TEXT NOT NULL,
-    "nameRu" TEXT NOT NULL,
-    "nameTr" TEXT NOT NULL,
-    "nameTk" TEXT NOT NULL,
+    "nameEn" VARCHAR(255) NOT NULL,
+    "nameRu" VARCHAR(255) NOT NULL,
+    "nameTr" VARCHAR(255) NOT NULL,
+    "nameTk" VARCHAR(255) NOT NULL,
     "coverImage" TEXT,
     "aboutBookEn" TEXT,
     "aboutBookRu" TEXT,
@@ -114,11 +114,11 @@ CREATE TABLE "favorite-books" (
 );
 
 -- CreateTable
-CREATE TABLE "ebook-files" (
+CREATE TABLE "book-files" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "fileUrl" TEXT NOT NULL,
     "fileSizeByte" BIGINT NOT NULL,
-    "format" "EbookFormat" NOT NULL,
+    "format" "BookFormat" NOT NULL,
     "language" TEXT NOT NULL DEFAULT 'en',
     "isApproved" BOOLEAN NOT NULL DEFAULT false,
     "downloadCount" INTEGER NOT NULL DEFAULT 0,
@@ -127,14 +127,14 @@ CREATE TABLE "ebook-files" (
     "bookId" UUID NOT NULL,
     "uploaderId" UUID NOT NULL,
 
-    CONSTRAINT "ebook-files_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "book-files_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "download-histories" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
     "downloadedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "ebookFileId" UUID NOT NULL,
+    "bookFileId" UUID NOT NULL,
     "userId" UUID NOT NULL,
 
     CONSTRAINT "download-histories_pkey" PRIMARY KEY ("id")
@@ -225,28 +225,28 @@ CREATE INDEX "books_genreId_idx" ON "books"("genreId");
 CREATE INDEX "books_serieId_idx" ON "books"("serieId");
 
 -- CreateIndex
-CREATE INDEX "ebook-files_uploaderId_idx" ON "ebook-files"("uploaderId");
+CREATE INDEX "book-files_uploaderId_idx" ON "book-files"("uploaderId");
 
 -- CreateIndex
-CREATE INDEX "ebook-files_bookId_idx" ON "ebook-files"("bookId");
+CREATE INDEX "book-files_bookId_idx" ON "book-files"("bookId");
 
 -- CreateIndex
-CREATE INDEX "ebook-files_isApproved_idx" ON "ebook-files"("isApproved");
+CREATE INDEX "book-files_isApproved_idx" ON "book-files"("isApproved");
 
 -- CreateIndex
-CREATE INDEX "ebook-files_format_idx" ON "ebook-files"("format");
+CREATE INDEX "book-files_format_idx" ON "book-files"("format");
 
 -- CreateIndex
-CREATE INDEX "ebook-files_language_idx" ON "ebook-files"("language");
+CREATE INDEX "book-files_language_idx" ON "book-files"("language");
 
 -- CreateIndex
-CREATE INDEX "ebook-files_downloadCount_idx" ON "ebook-files"("downloadCount");
+CREATE INDEX "book-files_downloadCount_idx" ON "book-files"("downloadCount");
 
 -- CreateIndex
 CREATE INDEX "download-histories_userId_downloadedAt_idx" ON "download-histories"("userId", "downloadedAt");
 
 -- CreateIndex
-CREATE INDEX "download-histories_ebookFileId_idx" ON "download-histories"("ebookFileId");
+CREATE INDEX "download-histories_bookFileId_idx" ON "download-histories"("bookFileId");
 
 -- AddForeignKey
 ALTER TABLE "series" ADD CONSTRAINT "series_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "authors"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -267,13 +267,13 @@ ALTER TABLE "favorite-books" ADD CONSTRAINT "favorite-books_userId_fkey" FOREIGN
 ALTER TABLE "favorite-books" ADD CONSTRAINT "favorite-books_bookId_fkey" FOREIGN KEY ("bookId") REFERENCES "books"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ebook-files" ADD CONSTRAINT "ebook-files_bookId_fkey" FOREIGN KEY ("bookId") REFERENCES "books"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "book-files" ADD CONSTRAINT "book-files_bookId_fkey" FOREIGN KEY ("bookId") REFERENCES "books"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ebook-files" ADD CONSTRAINT "ebook-files_uploaderId_fkey" FOREIGN KEY ("uploaderId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "book-files" ADD CONSTRAINT "book-files_uploaderId_fkey" FOREIGN KEY ("uploaderId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "download-histories" ADD CONSTRAINT "download-histories_ebookFileId_fkey" FOREIGN KEY ("ebookFileId") REFERENCES "ebook-files"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "download-histories" ADD CONSTRAINT "download-histories_bookFileId_fkey" FOREIGN KEY ("bookFileId") REFERENCES "book-files"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "download-histories" ADD CONSTRAINT "download-histories_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -14,7 +14,7 @@ datasource db {
   provider = "postgresql"
 }
 
-enum EbookFormat {
+enum BookFormat {
   EPUB
   PDF
   MOBI
@@ -36,7 +36,7 @@ model User {
   email         String            @unique @db.VarChar(255)
   password      String
   avatar        String?
-  uploadedFiles EbookFile[]
+  uploadedFiles BookFile[]
   downloads     DownloadHistory[]
   favorites     FavoriteBook[]
   createdAt     DateTime          @default(now())
@@ -139,7 +139,7 @@ model Book {
   aboutBookRu String?
   aboutBookTr String?
   aboutBookTk String?
-  files       EbookFile[]
+  files       BookFile[]
   favoritedBy FavoriteBook[]
   publishYear Int?
 
@@ -175,12 +175,12 @@ model FavoriteBook {
   @@map("favorite-books")
 }
 
-model EbookFile {
-  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+model BookFile {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   fileUrl      String
   fileSizeByte BigInt
-  format       EbookFormat
-  language     String      @default("en")
+  format       BookFormat
+  language     String     @default("en")
 
   isApproved    Boolean           @default(false)
   downloads     DownloadHistory[]
@@ -200,19 +200,19 @@ model EbookFile {
   @@index([format])
   @@index([language])
   @@index([downloadCount])
-  @@map("ebook-files")
+  @@map("book-files")
 }
 
 model DownloadHistory {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   downloadedAt DateTime @default(now())
 
-  ebookFile   EbookFile @relation(fields: [ebookFileId], references: [id], onDelete: Cascade)
-  ebookFileId String    @db.Uuid
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId      String    @db.Uuid
+  bookFile   BookFile @relation(fields: [bookFileId], references: [id], onDelete: Cascade)
+  bookFileId String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String   @db.Uuid
 
   @@index([userId, downloadedAt])
-  @@index([ebookFileId])
+  @@index([bookFileId])
   @@map("download-histories")
 }
