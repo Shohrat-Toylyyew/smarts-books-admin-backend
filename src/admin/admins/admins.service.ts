@@ -5,6 +5,12 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { ConfigService } from '@nestjs/config';
 import { hash } from 'bcryptjs';
 import { Role } from '../../generated/prisma/enums.js';
+import { GetAdminsQueryDto } from './dto/get-admins-query.dto.js';
+import {
+  AdminsListData,
+  GetAllAdminsResponse
+} from './entities/get-all-admins.response.js';
+import { Admin } from './entities/admin.entity.js';
 
 const SALT_ROUNDS = 10;
 
@@ -13,6 +19,7 @@ const ADMIN_SELECT = {
   username: true,
   fullName: true,
   role: true,
+  avatar: true,
   status: true
 } as const;
 
@@ -67,8 +74,38 @@ export class AdminsService implements OnModuleInit {
     return 'This action adds a new admin';
   }
 
-  findAll() {
-    return `This action returns all admins`;
+  async findAll(query: GetAdminsQueryDto) {
+    const { page, limit, search } = query;
+    const skip = (page - 1) * limit;
+
+    const where = search
+      ? {
+          OR: [
+            { username: { contains: search, mode: 'insensitive' as const } },
+            { fullName: { contains: search, mode: 'insensitive' as const } }
+          ]
+        }
+      : undefined;
+
+    const [adminUsers, totalCount] = await Promise.all([
+      this.prisma.adminUser.findMany({
+        where,
+        select: ADMIN_SELECT,
+        orderBy: { id: 'asc' },
+        skip,
+        take: limit
+      }),
+      this.prisma.adminUser.count({ where })
+    ]);
+
+    return new GetAllAdminsResponse({
+      status: 'success',
+      message: 'Successfully fetched all admins',
+      data: new AdminsListData({
+        admins: adminUsers.map((adminUser) => new Admin(adminUser)),
+        totalCount
+      })
+    });
   }
 
   findOne(id: number) {

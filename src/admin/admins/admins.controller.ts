@@ -5,26 +5,51 @@ import {
   Body,
   Patch,
   Param,
-  Delete
+  Delete,
+  UseGuards,
+  Query
 } from '@nestjs/common';
 import { AdminsService } from './admins.service.js';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
 import { UpdateAdminDto } from './dto/update-admin.dto.js';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse
+} from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../guards/jwt-auth.guard.js';
+import { GetAdminsQueryDto } from './dto/get-admins-query.dto.js';
+import { GetAllAdminsResponse } from './entities/get-all-admins.response.js';
 
 @ApiTags('Admin - Admins')
+@ApiBearerAuth('access-token')
+@ApiUnauthorizedResponse({
+  description: 'Missing, invalid or expired JWT token'
+})
+@UseGuards(JwtAuthGuard)
 @Controller('admins')
 export class AdminsController {
   constructor(private readonly adminsService: AdminsService) {}
 
+  @Get('get-all')
+  @ApiOperation({
+    summary: 'List admin panel users with pagination and search'
+  })
+  @ApiOkResponse({
+    type: GetAllAdminsResponse,
+    description: 'Successfully fetched all admins'
+  })
+  @ApiBadRequestResponse({ description: 'Invalid query parameters' })
+  findAll(@Query() query: GetAdminsQueryDto): Promise<GetAllAdminsResponse> {
+    return this.adminsService.findAll(query);
+  }
+
   @Post()
   create(@Body() createAdminDto: CreateAdminDto) {
     return this.adminsService.create(createAdminDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.adminsService.findAll();
   }
 
   @Get(':id')
