@@ -13,7 +13,7 @@ import { UpdateAdminDto } from './dto/update-admin.dto.js';
 import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Admin - Admins')
-@Controller('users')
+@Controller('admins')
 export class AdminsController {
   constructor(private readonly adminsService: AdminsService) {}
 

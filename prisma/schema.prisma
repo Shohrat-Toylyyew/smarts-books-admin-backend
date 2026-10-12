@@ -4,8 +4,10 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -22,31 +24,47 @@ enum EbookFormat {
 }
 
 enum Role {
-  USER
   MODERATOR
   ADMIN
+  SUPERADMIN
 }
 
 model User {
   id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  username      String            @unique
-  email         String            @unique
+  username      String            @unique @db.VarChar(150)
+  fullName      String            @db.VarChar(255)
+  email         String            @unique @db.VarChar(255)
   password      String
-  role          Role              @default(USER)
   avatar        String?
   uploadedFiles EbookFile[]
   downloads     DownloadHistory[]
   favorites     FavoriteBook[]
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
+
+  @@map("users")
+}
+
+model AdminUser {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username  String   @unique @db.VarChar(100)
+  fullName  String   @db.VarChar(255)
+  password  String
+  avatar    String?
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  status    Boolean  @default(true)
+
+  @@map("admin-users")
 }
 
 model Author {
   id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn        String
-  nameRu        String
-  nameTr        String
-  nameTk        String
+  nameEn        String  @db.VarChar(255)
+  nameRu        String  @db.VarChar(255)
+  nameTr        String  @db.VarChar(255)
+  nameTk        String  @db.VarChar(255)
   authorImage   String?
   aboutAuthorEn String?
   aboutAuthorRu String?
@@ -63,14 +81,15 @@ model Author {
   @@index([nameTr])
   @@index([birthYear])
   @@index([deathYear])
+  @@map("authors")
 }
 
 model Serie {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn       String
-  nameRu       String
-  nameTr       String
-  nameTk       String
+  nameEn       String   @db.VarChar(255)
+  nameRu       String   @db.VarChar(255)
+  nameTr       String   @db.VarChar(255)
+  nameTk       String   @db.VarChar(255)
   aboutSerieEn String?
   aboutSerieRu String?
   aboutSerieTr String?
@@ -91,28 +110,30 @@ model Serie {
   @@index([authorId])
   @@index([startYear])
   @@index([endYear])
+  @@map("series")
 }
 
 model Genre {
   id     Int    @id @default(autoincrement())
-  nameEn String
-  nameRu String
-  nameTr String
-  nameTk String
+  nameEn String @db.VarChar(150)
+  nameRu String @db.VarChar(150)
+  nameTr String @db.VarChar(150)
+  nameTk String @db.VarChar(150)
   books  Book[]
 
   @@index([nameEn])
   @@index([nameRu])
   @@index([nameTk])
   @@index([nameTr])
+  @@map("genres")
 }
 
 model Book {
   id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn      String
-  nameRu      String
-  nameTr      String
-  nameTk      String
+  nameEn      String         @db.VarChar(255)
+  nameRu      String         @db.VarChar(255)
+  nameTr      String         @db.VarChar(255)
+  nameTk      String         @db.VarChar(255)
   coverImage  String?
   aboutBookEn String?
   aboutBookRu String?
@@ -140,6 +161,7 @@ model Book {
   @@index([authorId])
   @@index([genreId])
   @@index([serieId])
+  @@map("books")
 }
 
 model FavoriteBook {
@@ -150,6 +172,7 @@ model FavoriteBook {
   createdAt DateTime @default(now())
 
   @@id([userId, bookId])
+  @@map("favorite-books")
 }
 
 model EbookFile {
@@ -177,6 +200,7 @@ model EbookFile {
   @@index([format])
   @@index([language])
   @@index([downloadCount])
+  @@map("ebook-files")
 }
 
 model DownloadHistory {
@@ -190,4 +214,5 @@ model DownloadHistory {
 
   @@index([userId, downloadedAt])
   @@index([ebookFileId])
+  @@map("download-histories")
 }
