@@ -7,7 +7,9 @@ import {
   Param,
   Delete,
   UseGuards,
-  Query
+  Query,
+  HttpCode,
+  HttpStatus
 } from '@nestjs/common';
 import { AdminsService } from './admins.service.js';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
@@ -30,6 +32,7 @@ import { GetAllAdminsResponse } from './entities/get-all-admins.response.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
 import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
 import { UpdateAdminResponse } from './entities/update-admin.response.js';
+import { DeleteAdminResponse } from './entities/delete-admin.response.js';
 
 @ApiTags('Admin - Admins')
 @ApiBearerAuth('access-token')
@@ -96,6 +99,15 @@ export class AdminsController {
   }
 
   @Delete('delete-admin/:id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete an admin panel user by id' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiOkResponse({
+    type: DeleteAdminResponse,
+    description: 'Successfully deleted admin user'
+  })
+  @ApiBadRequestResponse({ description: 'id must be a string' })
+  @ApiNotFoundResponse({ description: 'Admin not found' })
   remove(@Param('id') id: string) {
     return this.adminsService.remove(id);
   }

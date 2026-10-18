@@ -20,9 +20,12 @@ import { Admin } from './entities/admin.entity.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
 import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
 import { UpdateAdminResponse } from './entities/update-admin.response.js';
+import {
+  DeleteAdminResponse,
+  DeletedAdminId
+} from './entities/delete-admin.response.js';
 
 const SALT_ROUNDS = 10;
-const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 
 const ADMIN_SELECT = {
   id: true,
@@ -210,17 +213,24 @@ export class AdminsService implements OnModuleInit {
     }
   }
 
-  async remove(id: string) {
-    return `This action removes a #${id} admin`;
-  }
+  async remove(id: string): Promise<DeleteAdminResponse> {
+    try {
+      const adminUser = await this.prisma.adminUser.delete({
+        where: { id },
+        select: { id: true }
+      });
 
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === UNIQUE_CONSTRAINT_VIOLATION
-    );
+      return new DeleteAdminResponse({
+        status: 'success',
+        message: 'Successfully deleted admin user',
+        data: new DeletedAdminId({ id: adminUser.id })
+      });
+    } catch (error) {
+      if (this.isRecordNotFound(error)) {
+        throw new NotFoundException('Admin not found');
+      }
+      throw error;
+    }
   }
 
   private async findExisting(id: string): Promise<AdminRow> {
@@ -234,5 +244,23 @@ export class AdminsService implements OnModuleInit {
     }
 
     return admin as AdminRow;
+  }
+
+  private isUniqueConstraintViolation(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: unknown }).code === 'P2002'
+    );
+  }
+
+  private isRecordNotFound(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: unknown }).code === 'P2025'
+    );
   }
 }
