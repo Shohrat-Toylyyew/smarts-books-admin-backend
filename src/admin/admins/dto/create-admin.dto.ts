@@ -9,11 +9,25 @@ const FULL_NAME_MAX = 200;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 
+export const ADMIN_USERNAME = {
+  MIN: USERNAME_MIN,
+  MAX: USERNAME_MAX
+} as const;
+export const ADMIN_FULL_NAME = {
+  MIN: FULL_NAME_MIN,
+  MAX: FULL_NAME_MAX
+} as const;
+export const ADMIN_PASSWORD = {
+  MIN: PASSWORD_MIN,
+  MAX: PASSWORD_MAX
+} as const;
+
 export class CreateAdminDto {
   @ApiProperty({
     example: 'a_amanow',
     minLength: USERNAME_MIN,
-    maxLength: USERNAME_MAX
+    maxLength: USERNAME_MAX,
+    type: 'string'
   })
   @IsString()
   @MinLength(USERNAME_MIN)
@@ -24,7 +38,8 @@ export class CreateAdminDto {
     example: 'Aman Amanow',
     minLength: FULL_NAME_MIN,
     maxLength: FULL_NAME_MAX,
-    description: 'First and last names, like in the passport'
+    description: 'First and last names, like in the passport',
+    type: 'string'
   })
   @IsString()
   @MinLength(FULL_NAME_MIN)
@@ -35,7 +50,8 @@ export class CreateAdminDto {
     example: 's3cret-p4ssword',
     minLength: PASSWORD_MIN,
     maxLength: PASSWORD_MAX,
-    format: 'password'
+    format: 'password',
+    type: 'string'
   })
   @IsString()
   @MinLength(PASSWORD_MIN)

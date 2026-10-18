@@ -29,6 +29,7 @@ import { GetAdminsQueryDto } from './dto/get-admins-query.dto.js';
 import { GetAllAdminsResponse } from './entities/get-all-admins.response.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
 import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
+import { UpdateAdminResponse } from './entities/update-admin.response.js';
 
 @ApiTags('Admin - Admins')
 @ApiBearerAuth('access-token')
@@ -79,12 +80,23 @@ export class AdminsController {
   }
 
   @Patch('update-admin/:id')
+  @ApiOperation({ summary: 'Update an admin (partial update)' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiOkResponse({
+    type: UpdateAdminResponse,
+    description: 'Successfully updated admin'
+  })
+  @ApiBadRequestResponse({
+    description: 'Payload validation failed or id is not an integer'
+  })
+  @ApiNotFoundResponse({ description: 'Admin not found' })
+  @ApiConflictResponse({ description: 'Username is already taken' })
   update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
-    return this.adminsService.update(+id, updateAdminDto);
+    return this.adminsService.update(id, updateAdminDto);
   }
 
   @Delete('delete-admin/:id')
   remove(@Param('id') id: string) {
-    return this.adminsService.remove(+id);
+    return this.adminsService.remove(id);
   }
 }

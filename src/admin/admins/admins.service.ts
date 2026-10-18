@@ -19,6 +19,7 @@ import {
 import { Admin } from './entities/admin.entity.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
 import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
+import { UpdateAdminResponse } from './entities/update-admin.response.js';
 
 const SALT_ROUNDS = 10;
 const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
@@ -31,6 +32,15 @@ const ADMIN_SELECT = {
   avatar: true,
   status: true
 } as const;
+
+interface AdminRow {
+  id: string;
+  username: string;
+  fullName: string;
+  role: Role;
+  status: boolean;
+  avatar: string | null;
+}
 
 @Injectable()
 export class AdminsService implements OnModuleInit {
@@ -144,14 +154,63 @@ export class AdminsService implements OnModuleInit {
   }
 
   async findOne(id: string): Promise<GetAdminByIdResponse> {
-    return await this.findExisting(id);
+    const adminUser = await this.findExisting(id);
+    return new GetAdminByIdResponse({
+      status: 'success',
+      message: 'Successfully fetched admin',
+      data: new Admin(adminUser)
+    });
   }
 
-  update(id: number, updateAdminDto: UpdateAdminDto) {
-    return `This action updates a #${id} admin`;
+  async update(id: string, dto: UpdateAdminDto): Promise<UpdateAdminResponse> {
+    const adminUser = await this.findExisting(id);
+
+    const data: {
+      username?: string;
+      fullName?: string;
+      password?: string;
+      role?: Role;
+      status?: boolean;
+    } = {};
+
+    if (dto.username !== undefined) {
+      data.username = dto.username.trim();
+    }
+    if (dto.fullName !== undefined) {
+      data.fullName = dto.fullName.trim();
+    }
+    if (dto.password !== undefined) {
+      data.password = await hash(dto.password, SALT_ROUNDS);
+    }
+    if (dto.role !== undefined) {
+      data.role = dto.role;
+    }
+    if (dto.status !== undefined) {
+      data.status = dto.status;
+    }
+
+    try {
+      const updated = await this.prisma.adminUser.update({
+        where: { id: adminUser.id },
+        data,
+        select: ADMIN_SELECT
+      });
+
+      return new GetAdminByIdResponse({
+        status: 'success',
+        message: 'Successfully updated admin',
+        data: new Admin(updated)
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintViolation(error)) {
+        throw new ConflictException('Username is already taken');
+      }
+
+      throw error;
+    }
   }
 
-  remove(id: number) {
+  async remove(id: string) {
     return `This action removes a #${id} admin`;
   }
 
@@ -164,7 +223,7 @@ export class AdminsService implements OnModuleInit {
     );
   }
 
-  private async findExisting(id: string): Promise<GetAdminByIdResponse> {
+  private async findExisting(id: string): Promise<AdminRow> {
     const admin = await this.prisma.adminUser.findUnique({
       where: { id },
       select: ADMIN_SELECT
@@ -174,10 +233,6 @@ export class AdminsService implements OnModuleInit {
       throw new NotFoundException('Admin not found');
     }
 
-    return new GetAdminByIdResponse({
-      status: 'success',
-      message: 'Successfully fetched admin by id',
-      data: admin
-    });
+    return admin as AdminRow;
   }
 }
