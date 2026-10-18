@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  NotFoundException,
   OnModuleInit
 } from '@nestjs/common';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
@@ -17,6 +18,7 @@ import {
 } from './entities/get-all-admins.response.js';
 import { Admin } from './entities/admin.entity.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
+import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
 
 const SALT_ROUNDS = 10;
 const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
@@ -141,8 +143,8 @@ export class AdminsService implements OnModuleInit {
     }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} admin`;
+  async findOne(id: string): Promise<GetAdminByIdResponse> {
+    return await this.findExisting(id);
   }
 
   update(id: number, updateAdminDto: UpdateAdminDto) {
@@ -160,5 +162,22 @@ export class AdminsService implements OnModuleInit {
       'code' in error &&
       (error as { code?: unknown }).code === UNIQUE_CONSTRAINT_VIOLATION
     );
+  }
+
+  private async findExisting(id: string): Promise<GetAdminByIdResponse> {
+    const admin = await this.prisma.adminUser.findUnique({
+      where: { id },
+      select: ADMIN_SELECT
+    });
+
+    if (!admin) {
+      throw new NotFoundException('Admin not found');
+    }
+
+    return new GetAdminByIdResponse({
+      status: 'success',
+      message: 'Successfully fetched admin by id',
+      data: admin
+    });
   }
 }

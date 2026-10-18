@@ -17,8 +17,10 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse
 } from '@nestjs/swagger';
@@ -26,6 +28,7 @@ import { JwtAuthGuard } from '../../guards/jwt-auth.guard.js';
 import { GetAdminsQueryDto } from './dto/get-admins-query.dto.js';
 import { GetAllAdminsResponse } from './entities/get-all-admins.response.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
+import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
 
 @ApiTags('Admin - Admins')
 @ApiBearerAuth('access-token')
@@ -37,7 +40,7 @@ import { CreateAdminResponse } from './entities/create-admin.response.js';
 export class AdminsController {
   constructor(private readonly adminsService: AdminsService) {}
 
-  @Get('get-all')
+  @Get('get-all-admins')
   @ApiOperation({
     summary: 'List admin panel users with pagination and search'
   })
@@ -50,7 +53,7 @@ export class AdminsController {
     return this.adminsService.findAll(query);
   }
 
-  @Post('create')
+  @Post('create-admin')
   @ApiOperation({ summary: 'Create an admin panel user' })
   @ApiCreatedResponse({
     type: CreateAdminResponse,
@@ -62,17 +65,25 @@ export class AdminsController {
     return this.adminsService.create(createAdminDto);
   }
 
-  @Get(':id')
+  @Get('get-admin-by-id/:id')
+  @ApiOperation({ summary: 'Fetch one user by id' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiOkResponse({
+    type: GetAdminByIdResponse,
+    description: 'Successfully fetched admin'
+  })
+  @ApiBadRequestResponse({ description: 'Invalid query parameters' })
+  @ApiNotFoundResponse({ description: 'Admin not found' })
   findOne(@Param('id') id: string) {
-    return this.adminsService.findOne(+id);
+    return this.adminsService.findOne(id);
   }
 
-  @Patch(':id')
+  @Patch('update-admin/:id')
   update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
     return this.adminsService.update(+id, updateAdminDto);
   }
 
-  @Delete(':id')
+  @Delete('delete-admin/:id')
   remove(@Param('id') id: string) {
     return this.adminsService.remove(+id);
   }
