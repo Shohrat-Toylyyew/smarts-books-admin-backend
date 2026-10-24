@@ -29,6 +29,12 @@ enum Role {
   SUPERADMIN
 }
 
+enum Status {
+  ACCEPTED
+  BLOCKED
+  PENDING
+}
+
 model User {
   id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   username      String            @unique @db.VarChar(100)
@@ -42,6 +48,7 @@ model User {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
+  @@index([fullName])
   @@map("users")
 }
 
@@ -56,6 +63,8 @@ model AdminUser {
   updatedAt DateTime @updatedAt
   status    Boolean  @default(true)
 
+  @@index([fullName])
+  @@index([role])
   @@map("admin-users")
 }
 
@@ -182,7 +191,7 @@ model BookFile {
   format       BookFormat
   language     String     @default("en")
 
-  isApproved    Boolean           @default(false)
+  status        Status
   downloads     DownloadHistory[]
   downloadCount Int               @default(0)
 
@@ -196,7 +205,7 @@ model BookFile {
 
   @@index([uploaderId])
   @@index([bookId])
-  @@index([isApproved])
+  @@index([status])
   @@index([format])
   @@index([language])
   @@index([downloadCount])
