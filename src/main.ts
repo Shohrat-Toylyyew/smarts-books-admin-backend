@@ -19,7 +19,7 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
 
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix(configService.get<string>('GLOBAL_PREFIX') ?? '');
 
   app.enableCors(buildCorsOptions(configService));
 
