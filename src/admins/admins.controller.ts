@@ -34,7 +34,7 @@ import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
 import { UpdateAdminResponse } from './entities/update-admin.response.js';
 import { DeleteAdminResponse } from './entities/delete-admin.response.js';
 
-@ApiTags('Admin - Admins')
+@ApiTags('Admins')
 @ApiBearerAuth('access-token')
 @ApiUnauthorizedResponse({
   description: 'Missing, invalid or expired JWT token'

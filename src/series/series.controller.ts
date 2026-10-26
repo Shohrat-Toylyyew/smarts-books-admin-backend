@@ -12,7 +12,7 @@ import { CreateSeriesDto } from './dto/create-series.dto.js';
 import { UpdateSeriesDto } from './dto/update-series.dto.js';
 import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Admin - Series')
+@ApiTags('Series')
 @Controller('series')
 export class SeriesController {
   constructor(private readonly seriesService: SeriesService) {}

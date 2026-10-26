@@ -11,7 +11,7 @@ import {
 import { SignInDto } from './dto/sign-in.dto.js';
 import { Auth } from './entities/auth.entity.js';
 
-@ApiTags('Admin - Auth')
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}

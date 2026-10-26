@@ -35,7 +35,7 @@ import { GetAllAuthorsResponse } from './entities/get-all-authors.response.js';
 import { GetAuthorByIdResponse } from './entities/get-author-by-id.response.js';
 import { UpdateAuthorResponse } from './entities/update-author.response.js';
 
-@ApiTags('Admin - Authors')
+@ApiTags('Authors')
 @ApiBearerAuth('access-token')
 @ApiUnauthorizedResponse({
   description: 'Missing, invalid or expired JWT token'

@@ -6,10 +6,12 @@ import {
   NestFastifyApplication
 } from '@nestjs/platform-fastify';
 import rateLimit from '@fastify/rate-limit';
+import multipart from '@fastify/multipart';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { buildCorsOptions, resolveCorsOrigins } from './common/cors.js';
 import { FastifyPluginErrorFilter } from './filters/fastify-plugin-error.filter.js';
 import { AppModule } from './app.module.js';
+import { join } from 'path';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -41,9 +43,15 @@ async function bootstrap() {
     timeWindow: configService.get<string>('RATE_LIMIT_WINDOW', '1 minute')
   });
 
+  await app.register(multipart, {
+    limits: {
+      fileSize: 100 * 1024 * 1024
+    }
+  });
+
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('SMARTS Books API')
-    .setDescription('REST API of the SMARTS Books backend')
+    .setTitle('SMARTS Books Admin API')
+    .setDescription('REST API of the SMARTS Books Admin backend')
     .setVersion('1.0.0')
     .addBearerAuth(
       { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
@@ -55,6 +63,11 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, document, {
     jsonDocumentUrl: 'docs/json',
     swaggerOptions: { persistAuthorization: true }
+  });
+
+  app.register(import('@fastify/static'), {
+    root: join(__dirname, '..', 'uploads'),
+    prefix: '/uploads/' // URL prefix e.g., http://localhost:3000/uploads/images/...
   });
 
   const port = Number(configService.get<string>('PORT') ?? 3000);

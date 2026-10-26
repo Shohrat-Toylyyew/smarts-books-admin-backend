@@ -32,9 +32,9 @@ import {
   BookFileResponse,
   BookFilesListResponse,
   DeleteBookFileResponse
-} from './entities/book-file-responses.js';
+} from './entities/book-file-response.js';
 
-@ApiTags('Admin - Book Files')
+@ApiTags('Book Files')
 @ApiBearerAuth('access-token')
 @ApiUnauthorizedResponse({
   description: 'Missing, invalid or expired JWT token'

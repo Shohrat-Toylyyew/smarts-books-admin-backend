@@ -12,7 +12,7 @@ import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Admin - Books')
+@ApiTags('Books')
 @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}

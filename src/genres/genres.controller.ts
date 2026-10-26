@@ -34,7 +34,7 @@ import { GetGenreByIdResponse } from './entities/get-genre-by-id.response.js';
 import { UpdateGenreResponse } from './entities/update-genre.response.js';
 import { GenresService } from './genres.service.js';
 
-@ApiTags('Admin - Genres')
+@ApiTags('Genres')
 @ApiBearerAuth('access-token')
 @ApiUnauthorizedResponse({
   description: 'Missing, invalid or expired JWT token'
