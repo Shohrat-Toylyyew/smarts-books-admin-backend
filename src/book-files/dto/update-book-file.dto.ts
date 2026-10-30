@@ -3,17 +3,17 @@ import { CreateBookFileDto } from './create-book-file.dto.js';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsInt, IsOptional, Min } from 'class-validator';
 import { Type } from 'class-transformer';
-import { Status } from '../../generated/prisma/enums.js';
+import { FileStatus } from '../../generated/prisma/enums.js';
 
 export class UpdateBookFileDto extends PartialType(CreateBookFileDto) {
   @ApiPropertyOptional({
-    enum: Status,
-    example: Status.ACCEPTED,
+    enum: FileStatus,
+    example: FileStatus.ACCEPTED,
     description: 'Set PENDING, ACCEPTED, or BLOCKED'
   })
   @IsOptional()
-  @IsEnum(Status)
-  status?: Status;
+  @IsEnum(FileStatus)
+  status?: FileStatus;
 
   @ApiPropertyOptional({
     minimum: 0,

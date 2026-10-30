@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AuthorsController } from './authors.controller.js';
 import { AuthorsService } from './authors.service.js';
+import { JwtService } from '@nestjs/jwt';
 
 describe('AuthorsController', () => {
   let controller: AuthorsController;
@@ -16,7 +17,10 @@ describe('AuthorsController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthorsController],
-      providers: [{ provide: AuthorsService, useValue: authorsServiceMock }]
+      providers: [
+        { provide: AuthorsService, useValue: authorsServiceMock },
+        { provide: JwtService, useValue: { verifyAsync: async () => ({ sub: '1', username: 'admin', type: 'admin' }) } }
+      ]
     }).compile();
 
     controller = module.get<AuthorsController>(AuthorsController);

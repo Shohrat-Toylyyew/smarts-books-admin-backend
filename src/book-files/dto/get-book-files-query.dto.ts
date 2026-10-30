@@ -9,7 +9,7 @@ import {
   Min,
   MaxLength
 } from 'class-validator';
-import { BookFormat, Status } from '../../generated/prisma/enums.js';
+import { BookFormat, FileStatus } from '../../generated/prisma/enums.js';
 
 export class GetBookFilesQueryDto {
   @ApiPropertyOptional({ minimum: 1, default: 1, type: 'integer' })
@@ -36,10 +36,10 @@ export class GetBookFilesQueryDto {
   @MaxLength(36)
   bookId?: string;
 
-  @ApiPropertyOptional({ enum: Status })
+  @ApiPropertyOptional({ enum: FileStatus })
   @IsOptional()
-  @IsEnum(Status)
-  status?: Status;
+  @IsEnum(FileStatus)
+  status?: FileStatus;
 
   @ApiPropertyOptional({ enum: BookFormat })
   @IsOptional()

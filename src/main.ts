@@ -5,13 +5,16 @@ import {
   FastifyAdapter,
   NestFastifyApplication
 } from '@nestjs/platform-fastify';
-import rateLimit from '@fastify/rate-limit';
-import multipart from '@fastify/multipart';
+import fastifyRateLimit from '@fastify/rate-limit';
+import fastifyMultipart from '@fastify/multipart';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { buildCorsOptions, resolveCorsOrigins } from './common/cors.js';
 import { FastifyPluginErrorFilter } from './filters/fastify-plugin-error.filter.js';
 import { AppModule } from './app.module.js';
 import { join } from 'path';
+
+// Helper type to match NestJS Fastify register parameter requirements precisely
+type FastifyPluginRegistration = Parameters<NestFastifyApplication['register']>;
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -32,22 +35,30 @@ async function bootstrap() {
       transform: true
     })
   );
-  // Needs the HTTP adapter, which is available once the application is created.
+
   app.useGlobalFilters(new FastifyPluginErrorFilter(app.getHttpAdapter()));
 
   app.enableShutdownHooks();
 
-  await app.register(rateLimit, {
-    global: true,
-    max: configService.get<number>('RATE_LIMIT_MAX', 20),
-    timeWindow: configService.get<string>('RATE_LIMIT_WINDOW', '1 minute')
-  });
-
-  await app.register(multipart, {
-    limits: {
-      fileSize: 100 * 1024 * 1024
+  // Register rateLimit matching app.register's exact plugin type parameter
+  await app.register(
+    fastifyRateLimit as unknown as FastifyPluginRegistration[0],
+    {
+      global: true,
+      max: configService.get<number>('RATE_LIMIT_MAX', 20),
+      timeWindow: configService.get<string>('RATE_LIMIT_WINDOW', '1 minute')
     }
-  });
+  );
+
+  // Register multipart matching app.register's exact plugin type parameter
+  await app.register(
+    fastifyMultipart as unknown as FastifyPluginRegistration[0],
+    {
+      limits: {
+        fileSize: 100 * 1024 * 1024
+      }
+    }
+  );
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('SMARTS Books Admin API')
@@ -65,10 +76,14 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true }
   });
 
-  app.register(import('@fastify/static'), {
-    root: join(__dirname, '..', 'uploads'),
-    prefix: '/uploads/' // URL prefix e.g., http://localhost:3000/uploads/images/...
-  });
+  const staticPlugin = await import('@fastify/static');
+  app.register(
+    staticPlugin.default as unknown as FastifyPluginRegistration[0],
+    {
+      root: join(__dirname, '..', 'uploads'),
+      prefix: '/uploads/'
+    }
+  );
 
   const port = Number(configService.get<string>('PORT') ?? 3000);
   const host = configService.get<string>('HOST') ?? '0.0.0.0';

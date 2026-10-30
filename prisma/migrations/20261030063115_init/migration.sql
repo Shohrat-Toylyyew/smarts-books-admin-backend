@@ -4,13 +4,19 @@ CREATE TYPE "BookFormat" AS ENUM ('EPUB', 'PDF', 'MOBI', 'AZW3', 'FB2', 'DJVU');
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('MODERATOR', 'ADMIN', 'SUPERADMIN');
 
+-- CreateEnum
+CREATE TYPE "Status" AS ENUM ('ACCEPTED', 'BLOCKED', 'PENDING');
+
+-- CreateEnum
+CREATE TYPE "Language" AS ENUM ('EN', 'RU', 'TK', 'TR');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "username" VARCHAR(150) NOT NULL,
-    "fullName" VARCHAR(255) NOT NULL,
+    "username" VARCHAR(100) NOT NULL,
+    "fullName" VARCHAR(200) NOT NULL,
     "email" VARCHAR(255) NOT NULL,
-    "password" TEXT NOT NULL,
+    "password" VARCHAR(255) NOT NULL,
     "avatar" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -21,9 +27,9 @@ CREATE TABLE "users" (
 -- CreateTable
 CREATE TABLE "admin-users" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "username" VARCHAR(100) NOT NULL,
-    "fullName" VARCHAR(255) NOT NULL,
-    "password" TEXT NOT NULL,
+    "username" VARCHAR(50) NOT NULL,
+    "fullName" VARCHAR(200) NOT NULL,
+    "password" VARCHAR(255) NOT NULL,
     "avatar" TEXT,
     "role" "Role" NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -119,13 +125,13 @@ CREATE TABLE "book-files" (
     "fileUrl" TEXT NOT NULL,
     "fileSizeByte" BIGINT NOT NULL,
     "format" "BookFormat" NOT NULL,
-    "language" TEXT NOT NULL DEFAULT 'en',
-    "isApproved" BOOLEAN NOT NULL DEFAULT false,
+    "language" "Language",
+    "status" "Status" NOT NULL,
     "downloadCount" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    "bookId" UUID NOT NULL,
-    "uploaderId" UUID NOT NULL,
+    "bookId" UUID,
+    "uploaderId" UUID,
 
     CONSTRAINT "book-files_pkey" PRIMARY KEY ("id")
 );
@@ -147,7 +153,16 @@ CREATE UNIQUE INDEX "users_username_key" ON "users"("username");
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
 
 -- CreateIndex
+CREATE INDEX "users_fullName_idx" ON "users"("fullName");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "admin-users_username_key" ON "admin-users"("username");
+
+-- CreateIndex
+CREATE INDEX "admin-users_fullName_idx" ON "admin-users"("fullName");
+
+-- CreateIndex
+CREATE INDEX "admin-users_role_idx" ON "admin-users"("role");
 
 -- CreateIndex
 CREATE INDEX "authors_nameEn_idx" ON "authors"("nameEn");
@@ -168,16 +183,16 @@ CREATE INDEX "authors_birthYear_idx" ON "authors"("birthYear");
 CREATE INDEX "authors_deathYear_idx" ON "authors"("deathYear");
 
 -- CreateIndex
-CREATE INDEX "series_nameEn_idx" ON "series"("nameEn");
+CREATE UNIQUE INDEX "series_nameEn_key" ON "series"("nameEn");
 
 -- CreateIndex
-CREATE INDEX "series_nameRu_idx" ON "series"("nameRu");
+CREATE UNIQUE INDEX "series_nameRu_key" ON "series"("nameRu");
 
 -- CreateIndex
-CREATE INDEX "series_nameTk_idx" ON "series"("nameTk");
+CREATE UNIQUE INDEX "series_nameTr_key" ON "series"("nameTr");
 
 -- CreateIndex
-CREATE INDEX "series_nameTr_idx" ON "series"("nameTr");
+CREATE UNIQUE INDEX "series_nameTk_key" ON "series"("nameTk");
 
 -- CreateIndex
 CREATE INDEX "series_authorId_idx" ON "series"("authorId");
@@ -189,28 +204,28 @@ CREATE INDEX "series_startYear_idx" ON "series"("startYear");
 CREATE INDEX "series_endYear_idx" ON "series"("endYear");
 
 -- CreateIndex
-CREATE INDEX "genres_nameEn_idx" ON "genres"("nameEn");
+CREATE UNIQUE INDEX "genres_nameEn_key" ON "genres"("nameEn");
 
 -- CreateIndex
-CREATE INDEX "genres_nameRu_idx" ON "genres"("nameRu");
+CREATE UNIQUE INDEX "genres_nameRu_key" ON "genres"("nameRu");
 
 -- CreateIndex
-CREATE INDEX "genres_nameTk_idx" ON "genres"("nameTk");
+CREATE UNIQUE INDEX "genres_nameTr_key" ON "genres"("nameTr");
 
 -- CreateIndex
-CREATE INDEX "genres_nameTr_idx" ON "genres"("nameTr");
+CREATE UNIQUE INDEX "genres_nameTk_key" ON "genres"("nameTk");
 
 -- CreateIndex
-CREATE INDEX "books_nameEn_idx" ON "books"("nameEn");
+CREATE UNIQUE INDEX "books_nameEn_key" ON "books"("nameEn");
 
 -- CreateIndex
-CREATE INDEX "books_nameRu_idx" ON "books"("nameRu");
+CREATE UNIQUE INDEX "books_nameRu_key" ON "books"("nameRu");
 
 -- CreateIndex
-CREATE INDEX "books_nameTk_idx" ON "books"("nameTk");
+CREATE UNIQUE INDEX "books_nameTr_key" ON "books"("nameTr");
 
 -- CreateIndex
-CREATE INDEX "books_nameTr_idx" ON "books"("nameTr");
+CREATE UNIQUE INDEX "books_nameTk_key" ON "books"("nameTk");
 
 -- CreateIndex
 CREATE INDEX "books_publishYear_idx" ON "books"("publishYear");
@@ -231,7 +246,7 @@ CREATE INDEX "book-files_uploaderId_idx" ON "book-files"("uploaderId");
 CREATE INDEX "book-files_bookId_idx" ON "book-files"("bookId");
 
 -- CreateIndex
-CREATE INDEX "book-files_isApproved_idx" ON "book-files"("isApproved");
+CREATE INDEX "book-files_status_idx" ON "book-files"("status");
 
 -- CreateIndex
 CREATE INDEX "book-files_format_idx" ON "book-files"("format");
@@ -267,10 +282,10 @@ ALTER TABLE "favorite-books" ADD CONSTRAINT "favorite-books_userId_fkey" FOREIGN
 ALTER TABLE "favorite-books" ADD CONSTRAINT "favorite-books_bookId_fkey" FOREIGN KEY ("bookId") REFERENCES "books"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "book-files" ADD CONSTRAINT "book-files_bookId_fkey" FOREIGN KEY ("bookId") REFERENCES "books"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "book-files" ADD CONSTRAINT "book-files_bookId_fkey" FOREIGN KEY ("bookId") REFERENCES "books"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "book-files" ADD CONSTRAINT "book-files_uploaderId_fkey" FOREIGN KEY ("uploaderId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "book-files" ADD CONSTRAINT "book-files_uploaderId_fkey" FOREIGN KEY ("uploaderId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "download-histories" ADD CONSTRAINT "download-histories_bookFileId_fkey" FOREIGN KEY ("bookFileId") REFERENCES "book-files"("id") ON DELETE CASCADE ON UPDATE CASCADE;

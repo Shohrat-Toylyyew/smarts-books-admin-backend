@@ -5,10 +5,14 @@ import { AuthService } from './auth.service.js';
 describe('AuthController', () => {
   let controller: AuthController;
 
+  const authServiceMock = {
+    signIn: async () => undefined
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-      providers: [AuthService]
+      providers: [{ provide: AuthService, useValue: authServiceMock }]
     }).compile();
 
     controller = module.get<AuthController>(AuthController);

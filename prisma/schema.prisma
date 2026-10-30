@@ -29,10 +29,15 @@ enum Role {
   SUPERADMIN
 }
 
-enum Status {
+enum FileStatus {
   ACCEPTED
   BLOCKED
   PENDING
+}
+
+enum UserStatus {
+  ACCEPTED
+  BLOCKED
 }
 
 enum Language {
@@ -49,6 +54,7 @@ model User {
   email         String            @unique @db.VarChar(255)
   password      String            @db.VarChar(255)
   avatar        String?
+  status        UserStatus        @default(ACCEPTED)
   uploadedFiles BookFile[]
   downloads     DownloadHistory[]
   favorites     FavoriteBook[]
@@ -102,10 +108,10 @@ model Author {
 
 model Serie {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn       String   @db.VarChar(255)
-  nameRu       String   @db.VarChar(255)
-  nameTr       String   @db.VarChar(255)
-  nameTk       String   @db.VarChar(255)
+  nameEn       String   @unique @db.VarChar(255)
+  nameRu       String   @unique @db.VarChar(255)
+  nameTr       String   @unique @db.VarChar(255)
+  nameTk       String   @unique @db.VarChar(255)
   aboutSerieEn String?
   aboutSerieRu String?
   aboutSerieTr String?
@@ -119,10 +125,6 @@ model Serie {
   author   Author? @relation(fields: [authorId], references: [id], onDelete: SetNull)
   authorId String? @db.Uuid
 
-  @@index([nameEn])
-  @@index([nameRu])
-  @@index([nameTk])
-  @@index([nameTr])
   @@index([authorId])
   @@index([startYear])
   @@index([endYear])
@@ -131,25 +133,21 @@ model Serie {
 
 model Genre {
   id     Int    @id @default(autoincrement())
-  nameEn String @db.VarChar(150)
-  nameRu String @db.VarChar(150)
-  nameTr String @db.VarChar(150)
-  nameTk String @db.VarChar(150)
+  nameEn String @unique @db.VarChar(150)
+  nameRu String @unique @db.VarChar(150)
+  nameTr String @unique @db.VarChar(150)
+  nameTk String @unique @db.VarChar(150)
   books  Book[]
 
-  @@index([nameEn])
-  @@index([nameRu])
-  @@index([nameTk])
-  @@index([nameTr])
   @@map("genres")
 }
 
 model Book {
   id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn      String         @db.VarChar(255)
-  nameRu      String         @db.VarChar(255)
-  nameTr      String         @db.VarChar(255)
-  nameTk      String         @db.VarChar(255)
+  nameEn      String         @unique @db.VarChar(255)
+  nameRu      String         @unique @db.VarChar(255)
+  nameTr      String         @unique @db.VarChar(255)
+  nameTk      String         @unique @db.VarChar(255)
   coverImage  String?
   aboutBookEn String?
   aboutBookRu String?
@@ -169,10 +167,6 @@ model Book {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([nameEn])
-  @@index([nameRu])
-  @@index([nameTk])
-  @@index([nameTr])
   @@index([publishYear])
   @@index([authorId])
   @@index([genreId])
@@ -198,7 +192,7 @@ model BookFile {
   format       BookFormat
   language     Language?
 
-  status        Status
+  status        FileStatus
   downloads     DownloadHistory[]
   downloadCount Int               @default(0)
 

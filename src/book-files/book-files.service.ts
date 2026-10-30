@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Status } from '../generated/prisma/enums.js';
+import { FileStatus } from '../generated/prisma/enums.js';
 import { CreateBookFileDto } from './dto/create-book-file.dto.js';
 import { UpdateBookFileDto } from './dto/update-book-file.dto.js';
 import { GetBookFilesQueryDto } from './dto/get-book-files-query.dto.js';
@@ -32,7 +32,7 @@ export class BookFilesService {
       data: {
         ...dto,
         fileSizeByte: BigInt(dto.fileSizeByte),
-        status: Status.ACCEPTED
+        status: FileStatus.ACCEPTED
       },
       select: BOOK_FILE_SELECT
     });

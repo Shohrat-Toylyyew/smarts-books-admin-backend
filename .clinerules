@@ -1,25 +1,13 @@
-# RTK
+# .clinerules - Smarts Books Admin Backend
 
-Prefix every shell command with `rtk`: `rtk git status`, `rtk cargo test`,
-`rtk npm run build`, `rtk ls src/`. Keep the prefix inside chains:
-`rtk git add . && rtk git commit -m "msg"`. Commands RTK has no filter for
-run as-is, so the prefix is always safe.
+## Token Optimization & RTK Integration
+- **Minimize Output & Context:** Keep explanations concise, direct, and technical. Avoid redundant code repetitions when modifying files; output only diffs or modified blocks when appropriate.
+- **Use RTK Tooling:** Whenever available in your environment, utilize `rtk` commands or compressed output modes to inspect files, search patterns, or run diagnostics, avoiding large raw file dumps into the context window.
+- **Targeted Reading:** Read specific files or line ranges rather than entire directory trees unless explicitly requested.
 
-# Command output
-
-Command output here is condensed to save tokens, keeping every signal and
-dropping costly noise. Treat it as the complete result: run commands
-normally, and batch related commands into one call to avoid extra turns.
-Truncated results state their recovery path in their own output. Re-run a
-command as `rtk proxy <cmd>` only when its result is unusable: empty when
-output was clearly expected, contradicting its exit code, or garbled.
-
-## About RTK
-
-RTK (Rust Token Killer) is a CLI proxy that filters command output to save
-tokens; behavior and exit code are unchanged.
-
-- `rtk gain` / `rtk gain --history` — token savings, overall and per command.
-- `rtk proxy <cmd>` — run a command unfiltered, still tracked.
-- `RTK_DISABLED=1 <cmd>` — skip RTK for one command.
-- `rtk discover` — find past commands RTK could have condensed.
+## Code Quality & Architecture Standards
+- **Framework:** NestJS (Fastify adapter) + Prisma ORM + PostgreSQL.
+- **Module Structure:** Follow the established pattern (`controller`, `service`, `module`, `dto/`, `entities/`, unit tests).
+- **Import Style:** Always use explicit `.js` extensions on relative imports (ESM configuration requirement).
+- **Validation & Docs:** Always use `class-validator`, `class-transformer`, and complete Swagger decorators (`@ApiTags`, `@ApiOperation`, `@ApiOkResponse`, etc.) on all controllers and DTOs.
+- **Error Handling:** Map Prisma errors (`P2002`, `P2003`, `P2025`) to proper NestJS HTTP exceptions (`ConflictException`, `NotFoundException`, etc.).
