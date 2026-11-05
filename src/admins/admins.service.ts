@@ -109,7 +109,7 @@ export class AdminsService implements OnModuleInit {
       this.prisma.adminUser.findMany({
         where,
         select: ADMIN_SELECT,
-        orderBy: { id: 'asc' },
+        orderBy: { updatedAt: 'desc' },
         skip,
         take: limit
       }),

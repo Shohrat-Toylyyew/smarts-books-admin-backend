@@ -5,7 +5,10 @@ CREATE TYPE "BookFormat" AS ENUM ('EPUB', 'PDF', 'MOBI', 'AZW3', 'FB2', 'DJVU');
 CREATE TYPE "Role" AS ENUM ('MODERATOR', 'ADMIN', 'SUPERADMIN');
 
 -- CreateEnum
-CREATE TYPE "Status" AS ENUM ('ACCEPTED', 'BLOCKED', 'PENDING');
+CREATE TYPE "FileStatus" AS ENUM ('ACCEPTED', 'BLOCKED', 'PENDING');
+
+-- CreateEnum
+CREATE TYPE "UserStatus" AS ENUM ('ACCEPTED', 'BLOCKED');
 
 -- CreateEnum
 CREATE TYPE "Language" AS ENUM ('EN', 'RU', 'TK', 'TR');
@@ -18,6 +21,7 @@ CREATE TABLE "users" (
     "email" VARCHAR(255) NOT NULL,
     "password" VARCHAR(255) NOT NULL,
     "avatar" TEXT,
+    "status" "UserStatus" NOT NULL DEFAULT 'ACCEPTED',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -32,9 +36,9 @@ CREATE TABLE "admin-users" (
     "password" VARCHAR(255) NOT NULL,
     "avatar" TEXT,
     "role" "Role" NOT NULL,
+    "status" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    "status" BOOLEAN NOT NULL DEFAULT true,
 
     CONSTRAINT "admin-users_pkey" PRIMARY KEY ("id")
 );
@@ -53,6 +57,8 @@ CREATE TABLE "authors" (
     "aboutAuthorTk" TEXT,
     "birthYear" INTEGER NOT NULL,
     "deathYear" INTEGER,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "authors_pkey" PRIMARY KEY ("id")
 );
@@ -126,12 +132,12 @@ CREATE TABLE "book-files" (
     "fileSizeByte" BIGINT NOT NULL,
     "format" "BookFormat" NOT NULL,
     "language" "Language",
-    "status" "Status" NOT NULL,
+    "status" "FileStatus" NOT NULL,
     "downloadCount" INTEGER NOT NULL DEFAULT 0,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
     "bookId" UUID,
     "uploaderId" UUID,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "book-files_pkey" PRIMARY KEY ("id")
 );
@@ -139,9 +145,9 @@ CREATE TABLE "book-files" (
 -- CreateTable
 CREATE TABLE "download-histories" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),
-    "downloadedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "bookFileId" UUID NOT NULL,
     "userId" UUID NOT NULL,
+    "downloadedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "download-histories_pkey" PRIMARY KEY ("id")
 );

@@ -80,7 +80,7 @@ export class BooksService {
       this.prisma.book.findMany({
         where,
         select: BOOK_SELECT,
-        orderBy: { nameEn: 'asc' },
+        orderBy: { updatedAt: 'desc' },
         skip,
         take: limit
       }),

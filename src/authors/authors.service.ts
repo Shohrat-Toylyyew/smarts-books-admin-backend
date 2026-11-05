@@ -73,7 +73,7 @@ export class AuthorsService {
       this.prisma.author.findMany({
         where,
         select: AUTHOR_SELECT,
-        orderBy: { nameEn: 'asc' },
+        orderBy: { updatedAt: 'desc' },
         skip,
         take: limit
       }),

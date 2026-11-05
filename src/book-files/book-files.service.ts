@@ -57,7 +57,7 @@ export class BookFilesService {
       this.prisma.bookFile.findMany({
         where,
         select: BOOK_FILE_SELECT,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { updatedAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit
       }),

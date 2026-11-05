@@ -76,7 +76,7 @@ export class SeriesService {
       this.prisma.serie.findMany({
         where,
         select: SERIES_SELECT,
-        orderBy: { nameEn: 'asc' },
+        orderBy: { updatedAt: 'desc' },
         skip,
         take: limit
       }),

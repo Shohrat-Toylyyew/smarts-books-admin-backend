@@ -72,9 +72,9 @@ model AdminUser {
   password  String   @db.VarChar(255)
   avatar    String?
   role      Role
+  status    Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  status    Boolean  @default(true)
 
   @@index([fullName])
   @@index([role])
@@ -82,11 +82,11 @@ model AdminUser {
 }
 
 model Author {
-  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameEn        String  @db.VarChar(255)
-  nameRu        String  @db.VarChar(255)
-  nameTr        String  @db.VarChar(255)
-  nameTk        String  @db.VarChar(255)
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameEn        String   @db.VarChar(255)
+  nameRu        String   @db.VarChar(255)
+  nameTr        String   @db.VarChar(255)
+  nameTk        String   @db.VarChar(255)
   authorImage   String?
   aboutAuthorEn String?
   aboutAuthorRu String?
@@ -96,6 +96,8 @@ model Author {
   deathYear     Int?
   books         Book[]
   series        Serie[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([nameEn])
   @@index([nameRu])
@@ -196,13 +198,13 @@ model BookFile {
   downloads     DownloadHistory[]
   downloadCount Int               @default(0)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
   book       Book?   @relation(fields: [bookId], references: [id], onDelete: SetNull)
   bookId     String? @db.Uuid
   uploader   User?   @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
   uploaderId String? @db.Uuid
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([uploaderId])
   @@index([bookId])
@@ -214,13 +216,13 @@ model BookFile {
 }
 
 model DownloadHistory {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  downloadedAt DateTime @default(now())
-
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   bookFile   BookFile @relation(fields: [bookFileId], references: [id], onDelete: Cascade)
   bookFileId String   @db.Uuid
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId     String   @db.Uuid
+
+  downloadedAt DateTime @default(now())
 
   @@index([userId, downloadedAt])
   @@index([bookFileId])

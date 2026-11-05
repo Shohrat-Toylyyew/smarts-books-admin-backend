@@ -51,7 +51,7 @@ export class GenresService {
       this.prisma.genre.findMany({
         where,
         select: GENRE_SELECT,
-        orderBy: { id: 'asc' },
+        orderBy: { id: 'desc' },
         skip,
         take: limit
       }),
