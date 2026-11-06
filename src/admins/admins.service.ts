@@ -126,9 +126,11 @@ export class AdminsService implements OnModuleInit {
     });
   }
 
+  // Inside create method:
   async create(dto: CreateAdminDto): Promise<CreateAdminResponse> {
     const username = dto.username.trim();
     const fullName = dto.fullName.trim();
+    const avatar = dto.avatar?.trim() ? dto.avatar.trim() : null;
 
     try {
       const adminUser = await this.prisma.adminUser.create({
@@ -137,7 +139,8 @@ export class AdminsService implements OnModuleInit {
           fullName,
           password: await hash(dto.password, SALT_ROUNDS),
           role: dto.role,
-          status: true
+          status: true,
+          avatar
         },
         select: ADMIN_SELECT
       });
@@ -156,15 +159,7 @@ export class AdminsService implements OnModuleInit {
     }
   }
 
-  async findOne(id: string): Promise<GetAdminByIdResponse> {
-    const adminUser = await this.findExisting(id);
-    return new GetAdminByIdResponse({
-      status: 'success',
-      message: 'Successfully fetched admin',
-      data: new Admin(adminUser)
-    });
-  }
-
+  // Inside update method:
   async update(id: string, dto: UpdateAdminDto): Promise<UpdateAdminResponse> {
     const adminUser = await this.findExisting(id);
 
@@ -174,6 +169,7 @@ export class AdminsService implements OnModuleInit {
       password?: string;
       role?: Role;
       status?: boolean;
+      avatar?: string | null;
     } = {};
 
     if (dto.username !== undefined) {
@@ -190,6 +186,9 @@ export class AdminsService implements OnModuleInit {
     }
     if (dto.status !== undefined) {
       data.status = dto.status;
+    }
+    if (dto.avatar !== undefined) {
+      data.avatar = dto.avatar?.trim() ? dto.avatar.trim() : null;
     }
 
     try {
@@ -211,6 +210,15 @@ export class AdminsService implements OnModuleInit {
 
       throw error;
     }
+  }
+
+  async findOne(id: string): Promise<GetAdminByIdResponse> {
+    const adminUser = await this.findExisting(id);
+    return new GetAdminByIdResponse({
+      status: 'success',
+      message: 'Successfully fetched admin',
+      data: new Admin(adminUser)
+    });
   }
 
   async remove(id: string): Promise<DeleteAdminResponse> {

@@ -1,5 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsString, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength
+} from 'class-validator';
 import { Role } from '../../generated/prisma/enums.js';
 
 const USERNAME_MIN = 3;
@@ -64,4 +70,13 @@ export class CreateAdminDto {
   })
   @IsEnum(Role)
   role: Role;
+
+  @ApiPropertyOptional({
+    example: 'https://example.com/images/admin/aman.jpg',
+    description: 'URL or path to admin avatar image',
+    type: 'string'
+  })
+  @IsString()
+  @IsOptional()
+  avatar?: string;
 }

@@ -70,4 +70,13 @@ export class UpdateAdminDto {
   @IsBoolean()
   @IsOptional()
   status?: boolean | undefined;
+
+  @ApiPropertyOptional({
+    example: 'https://example.com/images/admin/aman.jpg',
+    type: 'string',
+    description: 'Avatar URL or file path'
+  })
+  @IsString()
+  @IsOptional()
+  avatar?: string | undefined;
 }

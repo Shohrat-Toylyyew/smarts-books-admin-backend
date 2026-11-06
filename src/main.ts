@@ -80,7 +80,7 @@ async function bootstrap() {
   app.register(
     staticPlugin.default as unknown as FastifyPluginRegistration[0],
     {
-      root: join(__dirname, '..', 'uploads'),
+      root: join(process.cwd(), 'uploads'),
       prefix: '/uploads/'
     }
   );
