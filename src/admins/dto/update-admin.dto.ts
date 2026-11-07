@@ -1,9 +1,7 @@
-import { PartialType } from '@nestjs/mapped-types';
 import {
   ADMIN_FULL_NAME,
   ADMIN_PASSWORD,
-  ADMIN_USERNAME,
-  CreateAdminDto
+  ADMIN_USERNAME
 } from './create-admin.dto.js';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Role } from '../../generated/prisma/enums.js';

@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -7,7 +7,8 @@ import {
   IsString,
   Max,
   Min,
-  MaxLength
+  MaxLength,
+  MinLength
 } from 'class-validator';
 import { BookFormat, FileStatus } from '../../generated/prisma/enums.js';
 
@@ -46,9 +47,10 @@ export class GetBookFilesQueryDto {
   @IsEnum(BookFormat)
   format?: BookFormat;
 
-  @ApiPropertyOptional({ maxLength: 100 })
+  @ApiPropertyOptional({ minLength: 1, type: 'string' })
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MaxLength(100)
+  @MinLength(1)
   search?: string;
 }

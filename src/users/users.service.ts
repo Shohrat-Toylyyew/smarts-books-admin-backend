@@ -37,7 +37,7 @@ export class UsersService {
       ];
     }
 
-    if (status) {
+    if (status !== undefined) {
       where.status = status;
     }
 

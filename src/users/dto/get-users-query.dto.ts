@@ -1,7 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsInt, Min, Max, IsString, IsEnum } from 'class-validator';
-import { Type } from 'class-transformer';
-import { UserStatus } from '../../generated/prisma/enums.js';
+import {
+  IsOptional,
+  IsInt,
+  Min,
+  Max,
+  IsString,
+  IsBoolean,
+  MinLength
+} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
 
 export class GetUsersQueryDto {
   @ApiPropertyOptional({ example: 1, minimum: 1, default: 1 })
@@ -11,21 +18,35 @@ export class GetUsersQueryDto {
   @Min(1)
   page?: number;
 
-  @ApiPropertyOptional({ example: 10, minimum: 1, maximum: 100, default: 10 })
-  @IsOptional()
+  @ApiPropertyOptional({
+    default: 20,
+    minimum: 1,
+    maximum: 100,
+    type: 'integer'
+  })
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  limit?: number;
+  limit: number = 20;
 
-  @ApiPropertyOptional({ example: 'john' })
+  @ApiPropertyOptional({ minLength: 1, type: 'string' })
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
+  @MinLength(1)
   search?: string;
 
-  @ApiPropertyOptional({ enum: UserStatus, example: UserStatus.ACCEPTED })
+  @ApiPropertyOptional({
+    example: true,
+    type: 'boolean'
+  })
   @IsOptional()
-  @IsEnum(UserStatus)
-  status?: UserStatus;
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  status?: boolean;
 }

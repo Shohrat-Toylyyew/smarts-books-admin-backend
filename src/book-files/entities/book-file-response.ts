@@ -10,9 +10,6 @@ export class BookFileResponse {
 export class BookFilesListData {
   @ApiProperty({ type: [BookFileEntity] }) bookFiles: BookFileEntity[];
   @ApiProperty() totalCount: number;
-  @ApiProperty() page: number;
-  @ApiProperty() limit: number;
-  @ApiProperty() totalPages: number;
 }
 
 export class BookFilesListResponse {

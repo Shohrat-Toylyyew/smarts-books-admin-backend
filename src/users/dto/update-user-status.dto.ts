@@ -1,9 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum } from 'class-validator';
-import { UserStatus } from '../../generated/prisma/enums.js';
+import { IsBoolean } from 'class-validator';
 
 export class UpdateUserStatusDto {
-  @ApiProperty({ enum: UserStatus, description: 'New user status' })
-  @IsEnum(UserStatus)
-  status: UserStatus;
+  @ApiProperty({
+    example: true,
+    type: 'boolean'
+  })
+  @IsBoolean()
+  status: boolean;
 }

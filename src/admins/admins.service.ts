@@ -93,17 +93,21 @@ export class AdminsService implements OnModuleInit {
   }
 
   async findAll(query: GetAdminsQueryDto) {
-    const { page, limit, search } = query;
+    const { page, limit, search, status } = query;
     const skip = (page - 1) * limit;
 
-    const where = search
-      ? {
-          OR: [
-            { username: { contains: search, mode: 'insensitive' as const } },
-            { fullName: { contains: search, mode: 'insensitive' as const } }
-          ]
-        }
-      : undefined;
+    const where: any = {};
+
+    if (search) {
+      where.OR = [
+        { username: { contains: search, mode: 'insensitive' as const } },
+        { fullName: { contains: search, mode: 'insensitive' as const } }
+      ];
+    }
+
+    if (status !== undefined) {
+      where.status = status;
+    }
 
     const [adminUsers, totalCount] = await Promise.all([
       this.prisma.adminUser.findMany({

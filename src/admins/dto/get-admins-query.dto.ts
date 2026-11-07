@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type, Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -34,4 +35,17 @@ export class GetAdminsQueryDto {
   @IsString()
   @MinLength(1)
   search?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    type: 'boolean'
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  status?: boolean;
 }
