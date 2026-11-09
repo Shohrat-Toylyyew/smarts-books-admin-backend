@@ -45,7 +45,7 @@ async function bootstrap() {
     fastifyRateLimit as unknown as FastifyPluginRegistration[0],
     {
       global: true,
-      max: configService.get<number>('RATE_LIMIT_MAX', 20),
+      max: configService.get<number>('RATE_LIMIT_MAX', 150),
       timeWindow: configService.get<string>('RATE_LIMIT_WINDOW', '1 minute')
     }
   );

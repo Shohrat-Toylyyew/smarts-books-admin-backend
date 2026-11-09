@@ -31,7 +31,8 @@ async function createApp(rateLimitMax = 100): Promise<NestFastifyApplication> {
   );
 
   app.enableCors(buildCorsOptions(configService));
-  await app.register(rateLimit, {
+
+  await app.register(rateLimit as any, {
     global: true,
     max: rateLimitMax,
     timeWindow: '1 minute'
