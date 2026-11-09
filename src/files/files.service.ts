@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { FileStorageService } from '../common/file-storage.service.js';
 import { type FastifyRequest } from 'fastify';
+import { DeleteFileDto } from './dto/delete-file.dto.js';
 
 @Injectable()
 export class FilesService {
@@ -58,5 +59,21 @@ export class FilesService {
     });
 
     return { success: true, filePath };
+  }
+
+  async deleteDocument(dto: DeleteFileDto) {
+    await this.fileStorageService.deleteFile(dto.filePath);
+    return {
+      success: true,
+      message: 'Document successfully deleted'
+    };
+  }
+
+  async deleteImage(dto: DeleteFileDto) {
+    await this.fileStorageService.deleteFile(dto.filePath);
+    return {
+      success: true,
+      message: 'Image successfully deleted'
+    };
   }
 }

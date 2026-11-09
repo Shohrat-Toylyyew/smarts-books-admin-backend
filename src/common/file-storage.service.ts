@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { promises as fs } from 'fs';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import * as crypto from 'crypto';
 import sharp from 'sharp';
 import { BookFormat } from '../generated/prisma/enums.js';
@@ -70,5 +70,30 @@ export class FileStorageService {
     }
 
     return `images/${fileData.category}/${filename}`;
+  }
+
+  async deleteFile(filePath: string): Promise<void> {
+    if (!filePath) {
+      throw new BadRequestException('File path is required');
+    }
+
+    const resolvedRoot = resolve(this.uploadRoot);
+    const resolvedPath = resolve(this.uploadRoot, filePath);
+
+    // Security: Prevent path traversal attacks (e.g. passing "../../package.json")
+    if (!resolvedPath.startsWith(resolvedRoot)) {
+      throw new BadRequestException(
+        'Invalid file path: outside upload directory'
+      );
+    }
+
+    try {
+      await fs.unlink(resolvedPath);
+    } catch (error: any) {
+      if (error.code === 'ENOENT') {
+        throw new BadRequestException('File not found on disk');
+      }
+      throw error;
+    }
   }
 }
