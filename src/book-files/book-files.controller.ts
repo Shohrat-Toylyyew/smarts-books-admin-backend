@@ -28,11 +28,11 @@ import { BookFilesService } from './book-files.service.js';
 import { CreateBookFileDto } from './dto/create-book-file.dto.js';
 import { UpdateBookFileDto } from './dto/update-book-file.dto.js';
 import { GetBookFilesQueryDto } from './dto/get-book-files-query.dto.js';
-import {
-  BookFileResponse,
-  BookFilesListResponse,
-  DeleteBookFileResponse
-} from './entities/book-file-response.js';
+import { GetAllBookFilesResponse } from './entities/get-all-book-files.response.js';
+import { CreateBookFileResponse } from './entities/create-book-file.response.js';
+import { GetBookFileByIdResponse } from './entities/get-book-file-by-id.response.js';
+import { UpdateBookFileResponse } from './entities/update-book-file.response.js';
+import { DeleteBookFileResponse } from './entities/delete-book-file.response.js';
 
 @ApiTags('Book Files')
 @ApiBearerAuth('access-token')
@@ -48,7 +48,7 @@ export class BookFilesController {
   @ApiOperation({
     summary: 'List book files with pagination and optional filters'
   })
-  @ApiOkResponse({ type: BookFilesListResponse })
+  @ApiOkResponse({ type: GetAllBookFilesResponse })
   @ApiBadRequestResponse({ description: 'Invalid query parameters' })
   findAll(@Query() query: GetBookFilesQueryDto) {
     return this.bookFilesService.findAll(query);
@@ -58,7 +58,7 @@ export class BookFilesController {
   @ApiOperation({
     summary: 'Create a book file; admin-created files default to ACCEPTED'
   })
-  @ApiCreatedResponse({ type: BookFileResponse })
+  @ApiCreatedResponse({ type: CreateBookFileResponse })
   @ApiBadRequestResponse({
     description: 'Payload validation failed or related record does not exist'
   })
@@ -69,7 +69,7 @@ export class BookFilesController {
   @Get('get-file-by-id/:id')
   @ApiOperation({ summary: 'Get one book file by UUID' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOkResponse({ type: BookFileResponse })
+  @ApiOkResponse({ type: GetBookFileByIdResponse })
   @ApiBadRequestResponse({ description: 'Invalid UUID' })
   @ApiNotFoundResponse({ description: 'Book file not found' })
   findOne(@Param('id', new ParseUUIDPipe()) id: string) {
@@ -79,7 +79,7 @@ export class BookFilesController {
   @Patch('update-file/:id')
   @ApiOperation({ summary: 'Update file metadata or moderation status' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOkResponse({ type: BookFileResponse })
+  @ApiOkResponse({ type: UpdateBookFileResponse })
   @ApiBadRequestResponse({ description: 'Invalid UUID or payload' })
   @ApiNotFoundResponse({ description: 'Book file not found' })
   update(

@@ -17,15 +17,15 @@ import { ProfileModule } from './profile/profile.module.js';
     ConfigModule.forRoot({ isGlobal: true, cache: true }),
     PrismaModule,
     AuthModule,
+    ProfileModule,
+    AdminsModule,
     AuthorsModule,
     BooksModule,
     GenresModule,
     SeriesModule,
     UsersModule,
-    AdminsModule,
     BookFilesModule,
-    FilesModule,
-    ProfileModule
+    FilesModule
   ]
 })
 export class AppModule {}

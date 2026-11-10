@@ -211,19 +211,11 @@ export class BooksService {
   }
 
   async findOne(id: string): Promise<GetBookByIdResponse> {
-    const book = await this.prisma.book.findUnique({
-      where: { id },
-      select: BOOK_SELECT
-    });
-
-    if (!book) {
-      throw new NotFoundException('Book not found');
-    }
-
+    const book = await this.findExisting(id);
     return new GetBookByIdResponse({
       status: 'success',
       message: 'Successfully fetched book',
-      data: this.mapBookEntity(book)
+      data: new Book(book)
     });
   }
 
