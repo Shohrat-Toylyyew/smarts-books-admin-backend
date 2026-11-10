@@ -34,6 +34,8 @@ import { DeleteAuthorResponse } from './entities/delete-author.response.js';
 import { GetAllAuthorsResponse } from './entities/get-all-authors.response.js';
 import { GetAuthorByIdResponse } from './entities/get-author-by-id.response.js';
 import { UpdateAuthorResponse } from './entities/update-author.response.js';
+import { CreateMultipleAuthorsResponse } from './entities/create-multiple-authors.response.js';
+import { CreateMultipleAuthorsDto } from './dto/create-multiple-authors.dto.js';
 
 @ApiTags('Authors')
 @ApiBearerAuth('access-token')
@@ -67,6 +69,23 @@ export class AuthorsController {
     @Body() createAuthorDto: CreateAuthorDto
   ): Promise<CreateAuthorResponse> {
     return this.authorsService.create(createAuthorDto);
+  }
+
+  @Post('create-multiple-authors')
+  @ApiOperation({ summary: 'Create multiple authors at once' })
+  @ApiCreatedResponse({
+    type: CreateMultipleAuthorsResponse,
+    description: 'Successfully created multiple authors'
+  })
+  @ApiBadRequestResponse({ description: 'Payload validation failed' })
+  @ApiConflictResponse({
+    description:
+      'Authors cannot be created because of a unique constraint violation'
+  })
+  createMany(
+    @Body() dto: CreateMultipleAuthorsDto
+  ): Promise<CreateMultipleAuthorsResponse> {
+    return this.authorsService.createMany(dto);
   }
 
   @Get('get-author-by-id/:id')

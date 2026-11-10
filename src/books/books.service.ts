@@ -19,6 +19,11 @@ import {
 } from './entities/delete-book.response.js';
 import { GetBookByIdResponse } from './entities/get-book-by-id.response.js';
 import { UpdateBookResponse } from './entities/update-book.response.js';
+import {
+  CreateMultipleBooksResponse,
+  MultipleBooksData
+} from './entities/create-multiple-books.response.js';
+import { CreateMultipleBooksDto } from './dto/create-multiple-books.dto.js';
 
 const BOOK_SELECT = {
   id: true,
@@ -145,6 +150,60 @@ export class BooksService {
       if (this.isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Book cannot be created because the referenced serie, author or genres do not exist'
+        );
+      }
+      throw error;
+    }
+  }
+
+  async createMany(
+    dto: CreateMultipleBooksDto
+  ): Promise<CreateMultipleBooksResponse> {
+    try {
+      const createdBooks = await this.prisma.$transaction(
+        dto.books.map((bookDto) =>
+          this.prisma.book.create({
+            data: {
+              nameEn: bookDto.nameEn.trim(),
+              nameRu: bookDto.nameRu.trim(),
+              nameTr: bookDto.nameTr.trim(),
+              nameTk: bookDto.nameTk.trim(),
+              coverImage: this.normalizeOptionalText(bookDto.coverImage),
+              aboutBookEn: this.normalizeOptionalText(bookDto.aboutBookEn),
+              aboutBookRu: this.normalizeOptionalText(bookDto.aboutBookRu),
+              aboutBookTr: this.normalizeOptionalText(bookDto.aboutBookTr),
+              aboutBookTk: this.normalizeOptionalText(bookDto.aboutBookTk),
+              publishYear: bookDto.publishYear ?? null,
+              serieId: bookDto.serieId ?? null,
+              authorId: bookDto.authorId ?? null,
+              genres: bookDto.genreIds
+                ? {
+                    connect: bookDto.genreIds.map((id) => ({ id }))
+                  }
+                : undefined
+            },
+            select: BOOK_SELECT
+          })
+        )
+      );
+
+      return new CreateMultipleBooksResponse({
+        status: 'success',
+        message: 'Successfully created multiple books',
+        data: new MultipleBooksData({
+          books: createdBooks.map((book) => this.mapBookEntity(book)),
+          totalCount: createdBooks.length
+        })
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintViolation(error)) {
+        throw new ConflictException(
+          'One or more books cannot be created because a book with the same name already exists'
+        );
+      }
+      if (this.isForeignKeyConstraintViolation(error)) {
+        throw new ConflictException(
+          'One or more books cannot be created because the referenced serie, author or genres do not exist'
         );
       }
       throw error;

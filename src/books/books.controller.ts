@@ -34,6 +34,8 @@ import { DeleteBookResponse } from './entities/delete-book.response.js';
 import { GetAllBooksResponse } from './entities/get-all-books.response.js';
 import { GetBookByIdResponse } from './entities/get-book-by-id.response.js';
 import { UpdateBookResponse } from './entities/update-book.response.js';
+import { CreateMultipleBooksResponse } from './entities/create-multiple-books.response.js';
+import { CreateMultipleBooksDto } from './dto/create-multiple-books.dto.js';
 
 @ApiTags('Books')
 @ApiBearerAuth('access-token')
@@ -68,6 +70,23 @@ export class BooksController {
   })
   create(@Body() createBookDto: CreateBookDto): Promise<CreateBookResponse> {
     return this.booksService.create(createBookDto);
+  }
+
+  @Post('create-multiple-books')
+  @ApiOperation({ summary: 'Create multiple books at once' })
+  @ApiCreatedResponse({
+    type: CreateMultipleBooksResponse,
+    description: 'Successfully created multiple books'
+  })
+  @ApiBadRequestResponse({ description: 'Payload validation failed' })
+  @ApiConflictResponse({
+    description:
+      'Books cannot be created because of a unique or foreign key constraint'
+  })
+  createMany(
+    @Body() dto: CreateMultipleBooksDto
+  ): Promise<CreateMultipleBooksResponse> {
+    return this.booksService.createMany(dto);
   }
 
   @Get('get-book-by-id/:id')

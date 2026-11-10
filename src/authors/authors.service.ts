@@ -20,6 +20,11 @@ import {
 } from './entities/delete-author.response.js';
 import { GetAuthorByIdResponse } from './entities/get-author-by-id.response.js';
 import { UpdateAuthorResponse } from './entities/update-author.response.js';
+import { CreateMultipleAuthorsDto } from './dto/create-multiple-authors.dto.js';
+import {
+  CreateMultipleAuthorsResponse,
+  MultipleAuthorsData
+} from './entities/create-multiple-authors.response.js';
 
 const AUTHOR_SELECT = {
   id: true,
@@ -113,6 +118,66 @@ export class AuthorsService {
       message: 'Successfully created author',
       data: new Author(author)
     });
+  }
+
+  async createMany(
+    dto: CreateMultipleAuthorsDto
+  ): Promise<CreateMultipleAuthorsResponse> {
+    try {
+      const createdAuthors = await this.prisma.$transaction(
+        dto.authors.map((authorDto) =>
+          this.prisma.author.create({
+            data: {
+              nameEn: authorDto.nameEn.trim(),
+              nameRu: authorDto.nameRu.trim(),
+              nameTr: authorDto.nameTr.trim(),
+              nameTk: authorDto.nameTk.trim(),
+              authorImage: this.normalizeOptionalText(authorDto.authorImage),
+              aboutAuthorEn: this.normalizeOptionalText(
+                authorDto.aboutAuthorEn
+              ),
+              aboutAuthorRu: this.normalizeOptionalText(
+                authorDto.aboutAuthorRu
+              ),
+              aboutAuthorTr: this.normalizeOptionalText(
+                authorDto.aboutAuthorTr
+              ),
+              aboutAuthorTk: this.normalizeOptionalText(
+                authorDto.aboutAuthorTk
+              ),
+              birthYear: authorDto.birthYear,
+              deathYear: authorDto.deathYear ?? null
+            },
+            select: AUTHOR_SELECT
+          })
+        )
+      );
+
+      return new CreateMultipleAuthorsResponse({
+        status: 'success',
+        message: 'Successfully created multiple authors',
+        data: new MultipleAuthorsData({
+          authors: createdAuthors.map((author) => new Author(author)),
+          totalCount: createdAuthors.length
+        })
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintViolation(error)) {
+        throw new ConflictException(
+          'One or more authors cannot be created because of a unique constraint violation'
+        );
+      }
+      throw error;
+    }
+  }
+
+  private isUniqueConstraintViolation(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: unknown }).code === 'P2002'
+    );
   }
 
   async findOne(id: string): Promise<GetAuthorByIdResponse> {
