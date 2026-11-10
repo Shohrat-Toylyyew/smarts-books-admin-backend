@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookFileDto } from './dto/create-book-file.dto.js';
-import { CreateMultipleBooksDto } from './dto/create-multiple-book-files.dto.js';
+import { CreateMultipleBookFilesDto } from './dto/create-multiple-book-files.dto.js';
 import { GetBookFilesQueryDto } from './dto/get-book-files-query.dto.js';
 import { UpdateBookFileDto } from './dto/update-book-file.dto.js';
 import { BookFile } from './entities/book-file.entity.js';
@@ -15,7 +15,7 @@ import {
 } from './entities/get-all-book-files.response.js';
 import { CreateBookFileResponse } from './entities/create-book-file.response.js';
 import {
-  CreateMultipleBooksResponse,
+  CreateMultipleBookFilesResponse,
   MultipleBookFilesData
 } from './entities/create-multiple-book-files.response.js';
 import {
@@ -132,8 +132,8 @@ export class BookFilesService {
   }
 
   async createMany(
-    dto: CreateMultipleBooksDto
-  ): Promise<CreateMultipleBooksResponse> {
+    dto: CreateMultipleBookFilesDto
+  ): Promise<CreateMultipleBookFilesResponse> {
     try {
       const createdFiles = await this.prisma.$transaction(
         dto.books.map((fileDto) =>
@@ -152,7 +152,7 @@ export class BookFilesService {
         )
       );
 
-      return new CreateMultipleBooksResponse({
+      return new CreateMultipleBookFilesResponse({
         status: 'success',
         message: 'Successfully created multiple book files',
         data: new MultipleBookFilesData({

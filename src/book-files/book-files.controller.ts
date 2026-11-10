@@ -15,6 +15,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -33,6 +34,8 @@ import { CreateBookFileResponse } from './entities/create-book-file.response.js'
 import { GetBookFileByIdResponse } from './entities/get-book-file-by-id.response.js';
 import { UpdateBookFileResponse } from './entities/update-book-file.response.js';
 import { DeleteBookFileResponse } from './entities/delete-book-file.response.js';
+import { CreateMultipleBookFilesDto } from './dto/create-multiple-book-files.dto.js';
+import { CreateMultipleBookFilesResponse } from './entities/create-multiple-book-files.response.js';
 
 @ApiTags('Book Files')
 @ApiBearerAuth('access-token')
@@ -64,6 +67,23 @@ export class BookFilesController {
   })
   create(@Body() dto: CreateBookFileDto) {
     return this.bookFilesService.create(dto);
+  }
+
+  @Post('create-multiple-book-files')
+  @ApiOperation({ summary: 'Create multiple book files at once' })
+  @ApiCreatedResponse({
+    type: CreateMultipleBookFilesDto,
+    description: 'Successfully created multiple books'
+  })
+  @ApiBadRequestResponse({ description: 'Payload validation failed' })
+  @ApiConflictResponse({
+    description:
+      'Book file cannot be created because of a unique or foreign key constraint'
+  })
+  createMany(
+    @Body() dto: CreateMultipleBookFilesDto
+  ): Promise<CreateMultipleBookFilesResponse> {
+    return this.bookFilesService.createMany(dto);
   }
 
   @Get('get-file-by-id/:id')

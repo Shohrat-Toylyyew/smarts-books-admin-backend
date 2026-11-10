@@ -13,7 +13,7 @@ export class MultipleBookFilesData {
   }
 }
 
-export class CreateMultipleBooksResponse {
+export class CreateMultipleBookFilesResponse {
   @ApiProperty({ example: 'success' })
   status: string;
 
@@ -23,7 +23,7 @@ export class CreateMultipleBooksResponse {
   @ApiProperty({ type: MultipleBookFilesData })
   data: MultipleBookFilesData;
 
-  constructor(partial: Partial<CreateMultipleBooksResponse>) {
+  constructor(partial: Partial<CreateMultipleBookFilesResponse>) {
     Object.assign(this, partial);
   }
 }

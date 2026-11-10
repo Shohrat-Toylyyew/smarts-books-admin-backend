@@ -3,7 +3,7 @@ import { Type } from 'class-transformer';
 import { ArrayNotEmpty, IsArray, ValidateNested } from 'class-validator';
 import { CreateBookFileDto } from './create-book-file.dto.js';
 
-export class CreateMultipleBooksDto {
+export class CreateMultipleBookFilesDto {
   @ApiProperty({
     type: [CreateBookFileDto],
     description: 'Array of book files to create'
