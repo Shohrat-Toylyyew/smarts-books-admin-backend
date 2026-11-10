@@ -66,8 +66,8 @@ export class Book {
   })
   authorId: string | null;
 
-  @ApiProperty({ example: 1, type: 'integer', nullable: true })
-  genreId: number | null;
+  @ApiProperty({ example: [1, 2], type: [Number], nullable: true })
+  genreIds: number[] | null;
 
   @ApiProperty()
   createdAt: Date;

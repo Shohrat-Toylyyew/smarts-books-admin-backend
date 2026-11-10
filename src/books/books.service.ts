@@ -34,7 +34,9 @@ const BOOK_SELECT = {
   publishYear: true,
   serieId: true,
   authorId: true,
-  genreId: true,
+  genres: {
+    select: { id: true }
+  },
   createdAt: true,
   updatedAt: true
 } as const;
@@ -53,7 +55,7 @@ interface BookRow {
   publishYear: number | null;
   serieId: string | null;
   authorId: string | null;
-  genreId: number | null;
+  genres: { id: number }[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -61,6 +63,13 @@ interface BookRow {
 @Injectable()
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private mapBookEntity(book: BookRow): Book {
+    return new Book({
+      ...book,
+      genreIds: book.genres.map((g) => g.id)
+    });
+  }
 
   async findAll(query: GetBooksQueryDto): Promise<GetAllBooksResponse> {
     const { page, limit, search } = query;
@@ -91,7 +100,7 @@ export class BooksService {
       status: 'success',
       message: 'Successfully fetched all books',
       data: new BooksListData({
-        books: books.map((book) => new Book(book)),
+        books: books.map((book) => this.mapBookEntity(book)),
         totalCount
       })
     });
@@ -113,7 +122,11 @@ export class BooksService {
           publishYear: dto.publishYear ?? null,
           serieId: dto.serieId ?? null,
           authorId: dto.authorId ?? null,
-          genreId: dto.genreId ?? null
+          genres: dto.genreIds
+            ? {
+                connect: dto.genreIds.map((id) => ({ id }))
+              }
+            : undefined
         },
         select: BOOK_SELECT
       });
@@ -121,7 +134,7 @@ export class BooksService {
       return new CreateBookResponse({
         status: 'success',
         message: 'Successfully created book',
-        data: new Book(book)
+        data: this.mapBookEntity(book)
       });
     } catch (error) {
       if (this.isUniqueConstraintViolation(error)) {
@@ -131,7 +144,7 @@ export class BooksService {
       }
       if (this.isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
-          'Book cannot be created because the referenced serie, author or genre does not exist'
+          'Book cannot be created because the referenced serie, author or genres do not exist'
         );
       }
       throw error;
@@ -151,7 +164,7 @@ export class BooksService {
     return new GetBookByIdResponse({
       status: 'success',
       message: 'Successfully fetched book',
-      data: new Book(book)
+      data: this.mapBookEntity(book)
     });
   }
 
@@ -182,7 +195,11 @@ export class BooksService {
     if (dto.publishYear !== undefined) data.publishYear = dto.publishYear;
     if (dto.serieId !== undefined) data.serieId = dto.serieId;
     if (dto.authorId !== undefined) data.authorId = dto.authorId;
-    if (dto.genreId !== undefined) data.genreId = dto.genreId;
+    if (dto.genreIds !== undefined) {
+      data.genres = {
+        set: dto.genreIds ? dto.genreIds.map((id) => ({ id })) : []
+      };
+    }
 
     try {
       const updated = await this.prisma.book.update({
@@ -194,7 +211,7 @@ export class BooksService {
       return new UpdateBookResponse({
         status: 'success',
         message: 'Successfully updated book',
-        data: new Book(updated)
+        data: this.mapBookEntity(updated)
       });
     } catch (error) {
       if (this.isRecordNotFound(error)) {
@@ -207,7 +224,7 @@ export class BooksService {
       }
       if (this.isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
-          'Book cannot be updated because the referenced serie, author or genre does not exist'
+          'Book cannot be updated because the referenced serie, author or genres do not exist'
         );
       }
       throw error;

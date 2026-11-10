@@ -158,15 +158,13 @@ model Book {
   serieId  String? @db.Uuid
   author   Author? @relation(fields: [authorId], references: [id], onDelete: SetNull)
   authorId String? @db.Uuid
-  genre    Genre?  @relation(fields: [genreId], references: [id], onDelete: SetNull)
-  genreId  Int?
+  genres   Genre[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([publishYear])
   @@index([authorId])
-  @@index([genreId])
   @@index([serieId])
   @@map("books")
 }

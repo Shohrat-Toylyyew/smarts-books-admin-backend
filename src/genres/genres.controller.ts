@@ -33,6 +33,9 @@ import { GetAllGenresResponse } from './entities/get-all-genres.response.js';
 import { GetGenreByIdResponse } from './entities/get-genre-by-id.response.js';
 import { UpdateGenreResponse } from './entities/update-genre.response.js';
 import { GenresService } from './genres.service.js';
+import { CreateMultipleGenresDto } from './dto/create-multiple-genres.dto.js';
+import { CreateMultipleGenresResponse } from './entities/create-multiple-genres.response.js';
+import { ApiConflictResponse } from '@nestjs/swagger';
 
 @ApiTags('Genres')
 @ApiBearerAuth('access-token')
@@ -64,6 +67,23 @@ export class GenresController {
   @ApiBadRequestResponse({ description: 'Payload validation failed' })
   create(@Body() dto: CreateGenreDto): Promise<CreateGenreResponse> {
     return this.genresService.create(dto);
+  }
+
+  @Post('create-multiple-genres')
+  @ApiOperation({ summary: 'Create multiple genres at once' })
+  @ApiCreatedResponse({
+    type: CreateMultipleGenresResponse,
+    description: 'Successfully created multiple genres'
+  })
+  @ApiBadRequestResponse({ description: 'Payload validation failed' })
+  @ApiConflictResponse({
+    description:
+      'Genres cannot be created because of a unique name constraint violation'
+  })
+  createMany(
+    @Body() dto: CreateMultipleGenresDto
+  ): Promise<CreateMultipleGenresResponse> {
+    return this.genresService.createMany(dto);
   }
 
   @Get('get-genre-by-id/:id')
