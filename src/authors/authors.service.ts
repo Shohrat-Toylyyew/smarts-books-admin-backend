@@ -25,6 +25,18 @@ import {
   CreateMultipleAuthorsResponse,
   MultipleAuthorsData
 } from './entities/create-multiple-authors.response.js';
+import { AuthorListItem } from './entities/author-list-item.entity.js';
+
+const AUTHOR_LIST_SELECT = {
+  id: true,
+  nameEn: true,
+  nameRu: true,
+  nameTr: true,
+  nameTk: true,
+  authorImage: true,
+  birthYear: true,
+  deathYear: true
+} as const;
 
 const AUTHOR_SELECT = {
   id: true,
@@ -77,7 +89,7 @@ export class AuthorsService {
     const [authors, totalCount] = await Promise.all([
       this.prisma.author.findMany({
         where,
-        select: AUTHOR_SELECT,
+        select: AUTHOR_LIST_SELECT,
         orderBy: { updatedAt: 'desc' },
         skip,
         take: limit
@@ -89,7 +101,7 @@ export class AuthorsService {
       status: 'success',
       message: 'Successfully fetched all authors',
       data: new AuthorsListData({
-        authors: authors.map((author) => new Author(author)),
+        authors: authors.map((author) => new AuthorListItem(author)),
         totalCount
       })
     });

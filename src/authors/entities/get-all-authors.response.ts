@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Author } from './author.entity.js';
+import { AuthorListItem } from './author-list-item.entity.js';
 
 export class AuthorsListData {
-  @ApiProperty({ type: [Author] })
-  authors: Author[];
+  @ApiProperty({ type: [AuthorListItem] })
+  authors: AuthorListItem[];
 
   @ApiProperty({ example: 42, type: 'integer' })
   totalCount: number;
