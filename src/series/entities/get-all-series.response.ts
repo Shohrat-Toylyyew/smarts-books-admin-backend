@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Series } from './series.entity.js';
+import { SeriesListItem } from './series-list-item.entity.js';
 
 export class SeriesListData {
-  @ApiProperty({ type: [Series] })
-  series: Series[];
+  @ApiProperty({ type: [SeriesListItem] })
+  series: SeriesListItem[];
 
   @ApiProperty({ example: 42, type: 'integer' })
   totalCount: number;

@@ -27,17 +27,6 @@ import {
 } from './entities/create-multiple-authors.response.js';
 import { AuthorListItem } from './entities/author-list-item.entity.js';
 
-const AUTHOR_LIST_SELECT = {
-  id: true,
-  nameEn: true,
-  nameRu: true,
-  nameTr: true,
-  nameTk: true,
-  authorImage: true,
-  birthYear: true,
-  deathYear: true
-} as const;
-
 const AUTHOR_SELECT = {
   id: true,
   nameEn: true,
@@ -53,19 +42,35 @@ const AUTHOR_SELECT = {
   deathYear: true
 } as const;
 
-interface AuthorRow {
+const AUTHOR_LIST_SELECT = Object.fromEntries(
+  Object.entries(AUTHOR_SELECT).filter(
+    ([key]) => !key.startsWith('aboutAuthor')
+  )
+) as {
+  [
+    K in Exclude<
+      keyof typeof AUTHOR_SELECT,
+      'aboutAuthorEn' | 'aboutAuthorRu' | 'aboutAuthorTr' | 'aboutAuthorTk'
+    >
+  ]: (typeof AUTHOR_SELECT)[K];
+};
+
+interface BaseAuthorRow {
   id: string;
   nameEn: string;
   nameRu: string;
   nameTr: string;
   nameTk: string;
   authorImage: string | null;
+  birthYear: number;
+  deathYear: number | null;
+}
+
+interface AuthorRow extends BaseAuthorRow {
   aboutAuthorEn: string | null;
   aboutAuthorRu: string | null;
   aboutAuthorTr: string | null;
   aboutAuthorTk: string | null;
-  birthYear: number;
-  deathYear: number | null;
 }
 
 @Injectable()
@@ -75,14 +80,12 @@ export class AuthorsService {
   async findAll(query: GetAuthorsQueryDto): Promise<GetAllAuthorsResponse> {
     const { page, limit, search } = query;
     const skip = (page - 1) * limit;
+
     const where = search
       ? {
-          OR: [
-            { nameEn: { contains: search, mode: 'insensitive' as const } },
-            { nameRu: { contains: search, mode: 'insensitive' as const } },
-            { nameTr: { contains: search, mode: 'insensitive' as const } },
-            { nameTk: { contains: search, mode: 'insensitive' as const } }
-          ]
+          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+            [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
+          }))
         }
       : undefined;
 
@@ -108,28 +111,20 @@ export class AuthorsService {
   }
 
   async create(dto: CreateAuthorDto): Promise<CreateAuthorResponse> {
-    const author = await this.prisma.author.create({
-      data: {
-        nameEn: dto.nameEn.trim(),
-        nameRu: dto.nameRu.trim(),
-        nameTr: dto.nameTr.trim(),
-        nameTk: dto.nameTk.trim(),
-        authorImage: this.normalizeOptionalText(dto.authorImage),
-        aboutAuthorEn: this.normalizeOptionalText(dto.aboutAuthorEn),
-        aboutAuthorRu: this.normalizeOptionalText(dto.aboutAuthorRu),
-        aboutAuthorTr: this.normalizeOptionalText(dto.aboutAuthorTr),
-        aboutAuthorTk: this.normalizeOptionalText(dto.aboutAuthorTk),
-        birthYear: dto.birthYear,
-        deathYear: dto.deathYear ?? null
-      },
-      select: AUTHOR_SELECT
-    });
+    try {
+      const author = await this.prisma.author.create({
+        data: this.formatAuthorPayload(dto),
+        select: AUTHOR_SELECT
+      });
 
-    return new CreateAuthorResponse({
-      status: 'success',
-      message: 'Successfully created author',
-      data: new Author(author)
-    });
+      return new CreateAuthorResponse({
+        status: 'success',
+        message: 'Successfully created author',
+        data: new Author(author)
+      });
+    } catch (error) {
+      this.handleDatabaseError(error, 'Author');
+    }
   }
 
   async createMany(
@@ -139,27 +134,7 @@ export class AuthorsService {
       const createdAuthors = await this.prisma.$transaction(
         dto.authors.map((authorDto) =>
           this.prisma.author.create({
-            data: {
-              nameEn: authorDto.nameEn.trim(),
-              nameRu: authorDto.nameRu.trim(),
-              nameTr: authorDto.nameTr.trim(),
-              nameTk: authorDto.nameTk.trim(),
-              authorImage: this.normalizeOptionalText(authorDto.authorImage),
-              aboutAuthorEn: this.normalizeOptionalText(
-                authorDto.aboutAuthorEn
-              ),
-              aboutAuthorRu: this.normalizeOptionalText(
-                authorDto.aboutAuthorRu
-              ),
-              aboutAuthorTr: this.normalizeOptionalText(
-                authorDto.aboutAuthorTr
-              ),
-              aboutAuthorTk: this.normalizeOptionalText(
-                authorDto.aboutAuthorTk
-              ),
-              birthYear: authorDto.birthYear,
-              deathYear: authorDto.deathYear ?? null
-            },
+            data: this.formatAuthorPayload(authorDto),
             select: AUTHOR_SELECT
           })
         )
@@ -174,22 +149,8 @@ export class AuthorsService {
         })
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'One or more authors cannot be created because of a unique constraint violation'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'One or more authors');
     }
-  }
-
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2002'
-    );
   }
 
   async findOne(id: string): Promise<GetAuthorByIdResponse> {
@@ -210,20 +171,9 @@ export class AuthorsService {
       throw new BadRequestException('At least one field must be provided');
     }
 
-    const existing = await this.findExisting(id);
-    const data: {
-      nameEn?: string;
-      nameRu?: string;
-      nameTr?: string;
-      nameTk?: string;
-      authorImage?: string | null;
-      aboutAuthorEn?: string | null;
-      aboutAuthorRu?: string | null;
-      aboutAuthorTr?: string | null;
-      aboutAuthorTk?: string | null;
-      birthYear?: number;
-      deathYear?: number | null;
-    } = {};
+    await this.findExisting(id);
+
+    const data: Record<string, unknown> = {};
 
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
@@ -249,7 +199,7 @@ export class AuthorsService {
 
     try {
       const updated = await this.prisma.author.update({
-        where: { id: existing.id },
+        where: { id },
         data,
         select: AUTHOR_SELECT
       });
@@ -268,7 +218,7 @@ export class AuthorsService {
           'Author cannot be updated because related records reference it'
         );
       }
-      throw error;
+      this.handleDatabaseError(error, 'Author');
     }
   }
 
@@ -310,6 +260,22 @@ export class AuthorsService {
     return author;
   }
 
+  private formatAuthorPayload(dto: CreateAuthorDto) {
+    return {
+      nameEn: dto.nameEn.trim(),
+      nameRu: dto.nameRu.trim(),
+      nameTr: dto.nameTr.trim(),
+      nameTk: dto.nameTk.trim(),
+      authorImage: this.normalizeOptionalText(dto.authorImage),
+      aboutAuthorEn: this.normalizeOptionalText(dto.aboutAuthorEn),
+      aboutAuthorRu: this.normalizeOptionalText(dto.aboutAuthorRu),
+      aboutAuthorTr: this.normalizeOptionalText(dto.aboutAuthorTr),
+      aboutAuthorTk: this.normalizeOptionalText(dto.aboutAuthorTk),
+      birthYear: dto.birthYear,
+      deathYear: dto.deathYear ?? null
+    };
+  }
+
   private normalizeOptionalText(
     value: string | null | undefined
   ): string | null {
@@ -318,12 +284,30 @@ export class AuthorsService {
     return trimmed.length > 0 ? trimmed : null;
   }
 
+  private handleDatabaseError(error: unknown, entityLabel: string): never {
+    if (this.isUniqueConstraintViolation(error)) {
+      throw new ConflictException(
+        `${entityLabel} cannot be created because an author with the same name already exists`
+      );
+    }
+    throw error;
+  }
+
   private isRecordNotFound(error: unknown): boolean {
     return (
       typeof error === 'object' &&
       error !== null &&
       'code' in error &&
       (error as { code?: unknown }).code === 'P2025'
+    );
+  }
+
+  private isUniqueConstraintViolation(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: unknown }).code === 'P2002'
     );
   }
 

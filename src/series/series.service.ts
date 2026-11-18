@@ -8,6 +8,7 @@ import { CreateSeriesDto } from './dto/create-series.dto.js';
 import { GetSeriesQueryDto } from './dto/get-series-query.dto.js';
 import { UpdateSeriesDto } from './dto/update-series.dto.js';
 import { Series } from './entities/series.entity.js';
+import { SeriesListItem } from './entities/series-list-item.entity.js';
 import {
   SeriesListData,
   GetAllSeriesResponse
@@ -42,21 +43,35 @@ const SERIES_SELECT = {
   updatedAt: true
 } as const;
 
-interface SeriesRow {
+const SERIES_LIST_SELECT = Object.fromEntries(
+  Object.entries(SERIES_SELECT).filter(([key]) => !key.startsWith('aboutSerie'))
+) as {
+  [
+    K in Exclude<
+      keyof typeof SERIES_SELECT,
+      'aboutSerieEn' | 'aboutSerieRu' | 'aboutSerieTr' | 'aboutSerieTk'
+    >
+  ]: (typeof SERIES_SELECT)[K];
+};
+
+interface BaseSeriesRow {
   id: string;
   nameEn: string;
   nameRu: string;
   nameTr: string;
   nameTk: string;
-  aboutSerieEn: string | null;
-  aboutSerieRu: string | null;
-  aboutSerieTr: string | null;
-  aboutSerieTk: string | null;
   startYear: number | null;
   endYear: number | null;
   authorId: string | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+interface SeriesRow extends BaseSeriesRow {
+  aboutSerieEn: string | null;
+  aboutSerieRu: string | null;
+  aboutSerieTr: string | null;
+  aboutSerieTk: string | null;
 }
 
 @Injectable()
@@ -66,21 +81,19 @@ export class SeriesService {
   async findAll(query: GetSeriesQueryDto): Promise<GetAllSeriesResponse> {
     const { page, limit, search } = query;
     const skip = (page - 1) * limit;
+
     const where = search
       ? {
-          OR: [
-            { nameEn: { contains: search, mode: 'insensitive' as const } },
-            { nameRu: { contains: search, mode: 'insensitive' as const } },
-            { nameTr: { contains: search, mode: 'insensitive' as const } },
-            { nameTk: { contains: search, mode: 'insensitive' as const } }
-          ]
+          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+            [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
+          }))
         }
       : undefined;
 
     const [series, totalCount] = await Promise.all([
       this.prisma.serie.findMany({
         where,
-        select: SERIES_SELECT,
+        select: SERIES_LIST_SELECT,
         orderBy: { updatedAt: 'desc' },
         skip,
         take: limit
@@ -92,7 +105,7 @@ export class SeriesService {
       status: 'success',
       message: 'Successfully fetched all series',
       data: new SeriesListData({
-        series: series.map((s) => new Series(s)),
+        series: series.map((s) => new SeriesListItem(s)),
         totalCount
       })
     });
@@ -101,19 +114,7 @@ export class SeriesService {
   async create(dto: CreateSeriesDto): Promise<CreateSeriesResponse> {
     try {
       const serie = await this.prisma.serie.create({
-        data: {
-          nameEn: dto.nameEn.trim(),
-          nameRu: dto.nameRu.trim(),
-          nameTr: dto.nameTr.trim(),
-          nameTk: dto.nameTk.trim(),
-          aboutSerieEn: this.normalizeOptionalText(dto.aboutSerieEn),
-          aboutSerieRu: this.normalizeOptionalText(dto.aboutSerieRu),
-          aboutSerieTr: this.normalizeOptionalText(dto.aboutSerieTr),
-          aboutSerieTk: this.normalizeOptionalText(dto.aboutSerieTk),
-          startYear: dto.startYear ?? null,
-          endYear: dto.endYear ?? null,
-          authorId: dto.authorId ?? null
-        },
+        data: this.formatSeriesPayload(dto),
         select: SERIES_SELECT
       });
 
@@ -123,17 +124,7 @@ export class SeriesService {
         data: new Series(serie)
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'Series cannot be created because a series with the same name already exists'
-        );
-      }
-      if (this.isForeignKeyConstraintViolation(error)) {
-        throw new ConflictException(
-          'Series cannot be created because the referenced author does not exist'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'Series');
     }
   }
 
@@ -144,19 +135,7 @@ export class SeriesService {
       const createdSeries = await this.prisma.$transaction(
         dto.series.map((seriesDto) =>
           this.prisma.serie.create({
-            data: {
-              nameEn: seriesDto.nameEn.trim(),
-              nameRu: seriesDto.nameRu.trim(),
-              nameTr: seriesDto.nameTr.trim(),
-              nameTk: seriesDto.nameTk.trim(),
-              aboutSerieEn: this.normalizeOptionalText(seriesDto.aboutSerieEn),
-              aboutSerieRu: this.normalizeOptionalText(seriesDto.aboutSerieRu),
-              aboutSerieTr: this.normalizeOptionalText(seriesDto.aboutSerieTr),
-              aboutSerieTk: this.normalizeOptionalText(seriesDto.aboutSerieTk),
-              startYear: seriesDto.startYear ?? null,
-              endYear: seriesDto.endYear ?? null,
-              authorId: seriesDto.authorId ?? null
-            },
+            data: this.formatSeriesPayload(seriesDto),
             select: SERIES_SELECT
           })
         )
@@ -171,17 +150,7 @@ export class SeriesService {
         })
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'One or more series cannot be created because a series with the same name already exists'
-        );
-      }
-      if (this.isForeignKeyConstraintViolation(error)) {
-        throw new ConflictException(
-          'One or more series cannot be created because the referenced author does not exist'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'One or more series');
     }
   }
 
@@ -238,17 +207,7 @@ export class SeriesService {
       if (this.isRecordNotFound(error)) {
         throw new NotFoundException('Series not found');
       }
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'Series cannot be updated because a series with the same name already exists'
-        );
-      }
-      if (this.isForeignKeyConstraintViolation(error)) {
-        throw new ConflictException(
-          'Series cannot be updated because the referenced author does not exist'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'Series');
     }
   }
 
@@ -290,12 +249,42 @@ export class SeriesService {
     return serie;
   }
 
+  private formatSeriesPayload(dto: CreateSeriesDto) {
+    return {
+      nameEn: dto.nameEn.trim(),
+      nameRu: dto.nameRu.trim(),
+      nameTr: dto.nameTr.trim(),
+      nameTk: dto.nameTk.trim(),
+      aboutSerieEn: this.normalizeOptionalText(dto.aboutSerieEn),
+      aboutSerieRu: this.normalizeOptionalText(dto.aboutSerieRu),
+      aboutSerieTr: this.normalizeOptionalText(dto.aboutSerieTr),
+      aboutSerieTk: this.normalizeOptionalText(dto.aboutSerieTk),
+      startYear: dto.startYear ?? null,
+      endYear: dto.endYear ?? null,
+      authorId: dto.authorId ?? null
+    };
+  }
+
   private normalizeOptionalText(
     value: string | null | undefined
   ): string | null {
     if (value == null) return null;
     const trimmed = value.trim();
     return trimmed.length > 0 ? trimmed : null;
+  }
+
+  private handleDatabaseError(error: unknown, entityLabel: string): never {
+    if (this.isUniqueConstraintViolation(error)) {
+      throw new ConflictException(
+        `${entityLabel} cannot be created because a series with the same name already exists`
+      );
+    }
+    if (this.isForeignKeyConstraintViolation(error)) {
+      throw new ConflictException(
+        `${entityLabel} cannot be created because the referenced author does not exist`
+      );
+    }
+    throw error;
   }
 
   private isRecordNotFound(error: unknown): boolean {

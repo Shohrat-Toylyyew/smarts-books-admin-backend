@@ -34,6 +34,14 @@ const GENRE_SELECT = {
   nameTk: true
 } as const;
 
+interface GenreRow {
+  id: number;
+  nameEn: string;
+  nameRu: string;
+  nameTr: string;
+  nameTk: string;
+}
+
 @Injectable()
 export class GenresService {
   constructor(private readonly prisma: PrismaService) {}
@@ -44,12 +52,9 @@ export class GenresService {
 
     const where = search
       ? {
-          OR: [
-            { nameEn: { contains: search, mode: 'insensitive' as const } },
-            { nameRu: { contains: search, mode: 'insensitive' as const } },
-            { nameTr: { contains: search, mode: 'insensitive' as const } },
-            { nameTk: { contains: search, mode: 'insensitive' as const } }
-          ]
+          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+            [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
+          }))
         }
       : undefined;
 
@@ -77,12 +82,7 @@ export class GenresService {
   async create(dto: CreateGenreDto): Promise<CreateGenreResponse> {
     try {
       const genre = await this.prisma.genre.create({
-        data: {
-          nameEn: dto.nameEn.trim(),
-          nameRu: dto.nameRu.trim(),
-          nameTr: dto.nameTr.trim(),
-          nameTk: dto.nameTk.trim()
-        },
+        data: this.formatGenrePayload(dto),
         select: GENRE_SELECT
       });
 
@@ -92,12 +92,7 @@ export class GenresService {
         data: new Genre(genre)
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'Genre cannot be created because a genre with the same name already exists'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'Genre');
     }
   }
 
@@ -108,12 +103,7 @@ export class GenresService {
       const createdGenres = await this.prisma.$transaction(
         dto.genres.map((genreDto) =>
           this.prisma.genre.create({
-            data: {
-              nameEn: genreDto.nameEn.trim(),
-              nameRu: genreDto.nameRu.trim(),
-              nameTr: genreDto.nameTr.trim(),
-              nameTk: genreDto.nameTk.trim()
-            },
+            data: this.formatGenrePayload(genreDto),
             select: GENRE_SELECT
           })
         )
@@ -128,12 +118,7 @@ export class GenresService {
         })
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'One or more genres cannot be created because a genre with the same name already exists'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'One or more genres');
     }
   }
 
@@ -148,28 +133,24 @@ export class GenresService {
   }
 
   async update(id: number, dto: UpdateGenreDto): Promise<UpdateGenreResponse> {
-    const existing = await this.findExisting(id);
-    const data: {
-      nameEn?: string;
-      nameRu?: string;
-      nameTr?: string;
-      nameTk?: string;
-    } = {};
+    if (Object.keys(dto).length === 0) {
+      throw new BadRequestException(
+        'At least one genre field must be provided'
+      );
+    }
+
+    await this.findExisting(id);
+
+    const data: Record<string, unknown> = {};
 
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
     if (dto.nameTr !== undefined) data.nameTr = dto.nameTr.trim();
     if (dto.nameTk !== undefined) data.nameTk = dto.nameTk.trim();
 
-    if (Object.keys(data).length === 0) {
-      throw new BadRequestException(
-        'At least one genre field must be provided'
-      );
-    }
-
     try {
       const genre = await this.prisma.genre.update({
-        where: { id: existing.id },
+        where: { id },
         data,
         select: GENRE_SELECT
       });
@@ -183,12 +164,7 @@ export class GenresService {
       if (this.isRecordNotFound(error)) {
         throw new NotFoundException('Genre not found');
       }
-      if (this.isUniqueConstraintViolation(error)) {
-        throw new ConflictException(
-          'Genre cannot be updated because a genre with the same name already exists'
-        );
-      }
-      throw error;
+      this.handleDatabaseError(error, 'Genre');
     }
   }
 
@@ -208,11 +184,16 @@ export class GenresService {
       if (this.isRecordNotFound(error)) {
         throw new NotFoundException('Genre not found');
       }
+      if (this.isForeignKeyConstraintViolation(error)) {
+        throw new ConflictException(
+          'Cannot delete genre while related books reference it'
+        );
+      }
       throw error;
     }
   }
 
-  private async findExisting(id: number) {
+  private async findExisting(id: number): Promise<GenreRow> {
     const genre = await this.prisma.genre.findUnique({
       where: { id },
       select: GENRE_SELECT
@@ -223,6 +204,24 @@ export class GenresService {
     }
 
     return genre;
+  }
+
+  private formatGenrePayload(dto: CreateGenreDto) {
+    return {
+      nameEn: dto.nameEn.trim(),
+      nameRu: dto.nameRu.trim(),
+      nameTr: dto.nameTr.trim(),
+      nameTk: dto.nameTk.trim()
+    };
+  }
+
+  private handleDatabaseError(error: unknown, entityLabel: string): never {
+    if (this.isUniqueConstraintViolation(error)) {
+      throw new ConflictException(
+        `${entityLabel} cannot be processed because a genre with the same name already exists`
+      );
+    }
+    throw error;
   }
 
   private isRecordNotFound(error: unknown): boolean {
@@ -240,6 +239,15 @@ export class GenresService {
       error !== null &&
       'code' in error &&
       (error as { code?: unknown }).code === 'P2002'
+    );
+  }
+
+  private isForeignKeyConstraintViolation(error: unknown): boolean {
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: unknown }).code === 'P2003'
     );
   }
 }
