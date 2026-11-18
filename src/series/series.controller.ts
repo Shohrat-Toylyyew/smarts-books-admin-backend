@@ -34,6 +34,8 @@ import { DeleteSeriesResponse } from './entities/delete-series.response.js';
 import { GetAllSeriesResponse } from './entities/get-all-series.response.js';
 import { GetSeriesByIdResponse } from './entities/get-series-by-id.response.js';
 import { UpdateSeriesResponse } from './entities/update-series.response.js';
+import { CreateMultipleSeriesResponse } from './entities/create-multiple-series.response.js';
+import { CreateMultipleSeriesDto } from './dto/create-multiple-series.dto.js';
 
 @ApiTags('Series')
 @ApiBearerAuth('access-token')
@@ -70,6 +72,23 @@ export class SeriesController {
     @Body() createSeriesDto: CreateSeriesDto
   ): Promise<CreateSeriesResponse> {
     return this.seriesService.create(createSeriesDto);
+  }
+
+  @Post('create-multiple-series')
+  @ApiOperation({ summary: 'Create multiple series at once' })
+  @ApiCreatedResponse({
+    type: CreateMultipleSeriesResponse,
+    description: 'Successfully created multiple series'
+  })
+  @ApiBadRequestResponse({ description: 'Payload validation failed' })
+  @ApiConflictResponse({
+    description:
+      'Series cannot be created because of a unique or foreign key constraint'
+  })
+  createMany(
+    @Body() dto: CreateMultipleSeriesDto
+  ): Promise<CreateMultipleSeriesResponse> {
+    return this.seriesService.createMany(dto);
   }
 
   @Get('get-series-by-id/:id')

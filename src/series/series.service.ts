@@ -19,6 +19,11 @@ import {
 } from './entities/delete-series.response.js';
 import { GetSeriesByIdResponse } from './entities/get-series-by-id.response.js';
 import { UpdateSeriesResponse } from './entities/update-series.response.js';
+import {
+  CreateMultipleSeriesResponse,
+  MultipleSeriesData
+} from './entities/create-multiple-series.response.js';
+import { CreateMultipleSeriesDto } from './dto/create-multiple-series.dto.js';
 
 const SERIES_SELECT = {
   id: true,
@@ -126,6 +131,54 @@ export class SeriesService {
       if (this.isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Series cannot be created because the referenced author does not exist'
+        );
+      }
+      throw error;
+    }
+  }
+
+  async createMany(
+    dto: CreateMultipleSeriesDto
+  ): Promise<CreateMultipleSeriesResponse> {
+    try {
+      const createdSeries = await this.prisma.$transaction(
+        dto.series.map((seriesDto) =>
+          this.prisma.serie.create({
+            data: {
+              nameEn: seriesDto.nameEn.trim(),
+              nameRu: seriesDto.nameRu.trim(),
+              nameTr: seriesDto.nameTr.trim(),
+              nameTk: seriesDto.nameTk.trim(),
+              aboutSerieEn: this.normalizeOptionalText(seriesDto.aboutSerieEn),
+              aboutSerieRu: this.normalizeOptionalText(seriesDto.aboutSerieRu),
+              aboutSerieTr: this.normalizeOptionalText(seriesDto.aboutSerieTr),
+              aboutSerieTk: this.normalizeOptionalText(seriesDto.aboutSerieTk),
+              startYear: seriesDto.startYear ?? null,
+              endYear: seriesDto.endYear ?? null,
+              authorId: seriesDto.authorId ?? null
+            },
+            select: SERIES_SELECT
+          })
+        )
+      );
+
+      return new CreateMultipleSeriesResponse({
+        status: 'success',
+        message: 'Successfully created multiple series',
+        data: new MultipleSeriesData({
+          series: createdSeries.map((s) => new Series(s)),
+          totalCount: createdSeries.length
+        })
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintViolation(error)) {
+        throw new ConflictException(
+          'One or more series cannot be created because a series with the same name already exists'
+        );
+      }
+      if (this.isForeignKeyConstraintViolation(error)) {
+        throw new ConflictException(
+          'One or more series cannot be created because the referenced author does not exist'
         );
       }
       throw error;
