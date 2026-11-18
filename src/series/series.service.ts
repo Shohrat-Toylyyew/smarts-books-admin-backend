@@ -39,6 +39,15 @@ const SERIES_SELECT = {
   startYear: true,
   endYear: true,
   authorId: true,
+  author: {
+    select: {
+      id: true,
+      nameEn: true,
+      nameRu: true,
+      nameTr: true,
+      nameTk: true
+    }
+  },
   createdAt: true,
   updatedAt: true
 } as const;
