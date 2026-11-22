@@ -1,5 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SeriesAuthor } from './series-author.entity.js';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class SeriesListItem {
   @ApiProperty({
@@ -32,9 +31,6 @@ export class SeriesListItem {
     nullable: true
   })
   authorId: string | null;
-
-  @ApiPropertyOptional({ type: () => SeriesAuthor, nullable: true })
-  author?: SeriesAuthor | null;
 
   @ApiProperty()
   createdAt: Date;
