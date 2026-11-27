@@ -24,13 +24,21 @@ import {
   GetAllGenresResponse
 } from './entities/get-all-genres.response.js';
 import { GetGenreByIdResponse } from './entities/get-genre-by-id.response.js';
-import { UpdateGenreResponse } from './entities/update-genre.response.js';
+import {
+  UpdatedGenreId,
+  UpdateGenreResponse
+} from './entities/update-genre.response.js';
+import {
+  handleDatabaseError,
+  isForeignKeyConstraintViolation,
+  isRecordNotFound,
+  isUniqueConstraintViolation
+} from '../common/prisma/prisma-error.util.js';
 
 const GENRE_SELECT = {
   id: true,
   nameEn: true,
   nameRu: true,
-  nameTr: true,
   nameTk: true
 } as const;
 
@@ -38,7 +46,6 @@ interface GenreRow {
   id: number;
   nameEn: string;
   nameRu: string;
-  nameTr: string;
   nameTk: string;
 }
 
@@ -52,7 +59,7 @@ export class GenresService {
 
     const where = search
       ? {
-          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+          OR: ['En', 'Ru', 'Tk'].map((lang) => ({
             [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
           }))
         }
@@ -92,7 +99,7 @@ export class GenresService {
         data: new Genre(genre)
       });
     } catch (error) {
-      this.handleDatabaseError(error, 'Genre');
+      handleDatabaseError(error, 'Genre');
     }
   }
 
@@ -118,7 +125,7 @@ export class GenresService {
         })
       });
     } catch (error) {
-      this.handleDatabaseError(error, 'One or more genres');
+      handleDatabaseError(error, 'Genres');
     }
   }
 
@@ -139,52 +146,49 @@ export class GenresService {
       );
     }
 
-    await this.findExisting(id);
-
     const data: Record<string, unknown> = {};
 
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
-    if (dto.nameTr !== undefined) data.nameTr = dto.nameTr.trim();
     if (dto.nameTk !== undefined) data.nameTk = dto.nameTk.trim();
 
     try {
-      const genre = await this.prisma.genre.update({
+      await this.prisma.genre.update({
         where: { id },
-        data,
-        select: GENRE_SELECT
+        data
       });
 
       return new UpdateGenreResponse({
         status: 'success',
         message: 'Successfully updated genre',
-        data: new Genre(genre)
+        data: new UpdatedGenreId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Genre not found');
       }
-      this.handleDatabaseError(error, 'Genre');
+      handleDatabaseError(error, 'Genre', {
+        action: 'update'
+      });
     }
   }
 
   async remove(id: number): Promise<DeleteGenreResponse> {
     try {
-      const genre = await this.prisma.genre.delete({
-        where: { id },
-        select: { id: true }
+      await this.prisma.genre.delete({
+        where: { id }
       });
 
       return new DeleteGenreResponse({
         status: 'success',
         message: 'Successfully deleted genre',
-        data: new DeletedGenreId({ id: genre.id })
+        data: new DeletedGenreId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Genre not found');
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Cannot delete genre while related books reference it'
         );
@@ -210,44 +214,7 @@ export class GenresService {
     return {
       nameEn: dto.nameEn.trim(),
       nameRu: dto.nameRu.trim(),
-      nameTr: dto.nameTr.trim(),
       nameTk: dto.nameTk.trim()
     };
-  }
-
-  private handleDatabaseError(error: unknown, entityLabel: string): never {
-    if (this.isUniqueConstraintViolation(error)) {
-      throw new ConflictException(
-        `${entityLabel} cannot be processed because a genre with the same name already exists`
-      );
-    }
-    throw error;
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
-  }
-
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2002'
-    );
-  }
-
-  private isForeignKeyConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2003'
-    );
   }
 }

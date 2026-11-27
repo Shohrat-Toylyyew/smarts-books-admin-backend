@@ -5,7 +5,7 @@ export class GenresListData {
   @ApiProperty({ type: [Genre] })
   genres: Genre[];
 
-  @ApiProperty({ example: 42, type: 'integer' })
+  @ApiProperty({ type: 'integer' })
   totalCount: number;
 
   constructor(partial: Partial<GenresListData>) {

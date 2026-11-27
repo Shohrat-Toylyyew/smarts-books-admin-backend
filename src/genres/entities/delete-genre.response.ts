@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class DeletedGenreId {
-  @ApiProperty({ example: 1, type: 'integer' })
+  @ApiProperty({ type: 'integer' })
   id: number;
 
   constructor(partial: Partial<DeletedGenreId>) {

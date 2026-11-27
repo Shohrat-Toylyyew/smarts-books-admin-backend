@@ -19,58 +19,58 @@ import {
   DeleteAuthorResponse
 } from './entities/delete-author.response.js';
 import { GetAuthorByIdResponse } from './entities/get-author-by-id.response.js';
-import { UpdateAuthorResponse } from './entities/update-author.response.js';
+import {
+  UpdateAuthorResponse,
+  UpdatedAuthorId
+} from './entities/update-author.response.js';
 import { CreateMultipleAuthorsDto } from './dto/create-multiple-authors.dto.js';
 import {
   CreateMultipleAuthorsResponse,
   MultipleAuthorsData
 } from './entities/create-multiple-authors.response.js';
 import { AuthorListItem } from './entities/author-list-item.entity.js';
+import {
+  handleDatabaseError,
+  isForeignKeyConstraintViolation,
+  isRecordNotFound,
+  isUniqueConstraintViolation
+} from '../common/prisma/prisma-error.util.js';
+import { normalizeOptionalText } from '../common/utils/string.util.js';
+import { omitKeys } from '../common/utils/object.util.js';
 
 const AUTHOR_SELECT = {
   id: true,
+  nameTk: true,
   nameEn: true,
   nameRu: true,
-  nameTr: true,
-  nameTk: true,
   authorImage: true,
+  aboutAuthorTk: true,
   aboutAuthorEn: true,
   aboutAuthorRu: true,
-  aboutAuthorTr: true,
-  aboutAuthorTk: true,
   birthYear: true,
   deathYear: true
 } as const;
 
-const AUTHOR_LIST_SELECT = Object.fromEntries(
-  Object.entries(AUTHOR_SELECT).filter(
-    ([key]) => !key.startsWith('aboutAuthor')
-  )
-) as {
-  [
-    K in Exclude<
-      keyof typeof AUTHOR_SELECT,
-      'aboutAuthorEn' | 'aboutAuthorRu' | 'aboutAuthorTr' | 'aboutAuthorTk'
-    >
-  ]: (typeof AUTHOR_SELECT)[K];
-};
+const AUTHOR_LIST_SELECT = omitKeys(AUTHOR_SELECT, [
+  'aboutAuthorTk',
+  'aboutAuthorEn',
+  'aboutAuthorRu'
+]);
 
 interface BaseAuthorRow {
   id: string;
+  nameTk: string;
   nameEn: string;
   nameRu: string;
-  nameTr: string;
-  nameTk: string;
   authorImage: string | null;
   birthYear: number;
   deathYear: number | null;
 }
 
 interface AuthorRow extends BaseAuthorRow {
+  aboutAuthorTk: string | null;
   aboutAuthorEn: string | null;
   aboutAuthorRu: string | null;
-  aboutAuthorTr: string | null;
-  aboutAuthorTk: string | null;
 }
 
 @Injectable()
@@ -83,7 +83,7 @@ export class AuthorsService {
 
     const where = search
       ? {
-          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+          OR: ['En', 'Ru', 'Tk'].map((lang) => ({
             [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
           }))
         }
@@ -123,7 +123,7 @@ export class AuthorsService {
         data: new Author(author)
       });
     } catch (error) {
-      this.handleDatabaseError(error, 'Author');
+      handleDatabaseError(error, 'Author');
     }
   }
 
@@ -149,7 +149,7 @@ export class AuthorsService {
         })
       });
     } catch (error) {
-      this.handleDatabaseError(error, 'One or more authors');
+      handleDatabaseError(error, 'Authors');
     }
   }
 
@@ -171,74 +171,69 @@ export class AuthorsService {
       throw new BadRequestException('At least one field must be provided');
     }
 
-    await this.findExisting(id);
-
     const data: Record<string, unknown> = {};
 
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
-    if (dto.nameTr !== undefined) data.nameTr = dto.nameTr.trim();
     if (dto.nameTk !== undefined) data.nameTk = dto.nameTk.trim();
     if (dto.authorImage !== undefined) {
-      data.authorImage = this.normalizeOptionalText(dto.authorImage);
+      data.authorImage = normalizeOptionalText(dto.authorImage);
     }
     if (dto.aboutAuthorEn !== undefined) {
-      data.aboutAuthorEn = this.normalizeOptionalText(dto.aboutAuthorEn);
+      data.aboutAuthorEn = normalizeOptionalText(dto.aboutAuthorEn);
     }
     if (dto.aboutAuthorRu !== undefined) {
-      data.aboutAuthorRu = this.normalizeOptionalText(dto.aboutAuthorRu);
+      data.aboutAuthorRu = normalizeOptionalText(dto.aboutAuthorRu);
     }
-    if (dto.aboutAuthorTr !== undefined) {
-      data.aboutAuthorTr = this.normalizeOptionalText(dto.aboutAuthorTr);
-    }
+
     if (dto.aboutAuthorTk !== undefined) {
-      data.aboutAuthorTk = this.normalizeOptionalText(dto.aboutAuthorTk);
+      data.aboutAuthorTk = normalizeOptionalText(dto.aboutAuthorTk);
     }
     if (dto.birthYear !== undefined) data.birthYear = dto.birthYear;
     if (dto.deathYear !== undefined) data.deathYear = dto.deathYear;
 
     try {
-      const updated = await this.prisma.author.update({
+      await this.prisma.author.update({
         where: { id },
-        data,
-        select: AUTHOR_SELECT
+        data
       });
 
       return new UpdateAuthorResponse({
         status: 'success',
         message: 'Successfully updated author',
-        data: new Author(updated)
+        data: new UpdatedAuthorId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Author not found');
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Author cannot be updated because related records reference it'
         );
       }
-      this.handleDatabaseError(error, 'Author');
+      handleDatabaseError(error, 'Author', {
+        action: 'update'
+      });
     }
   }
 
   async remove(id: string): Promise<DeleteAuthorResponse> {
     try {
-      const deleted = await this.prisma.author.delete({
-        where: { id },
-        select: { id: true }
+      await this.prisma.author.delete({
+        where: { id }
       });
 
       return new DeleteAuthorResponse({
         status: 'success',
         message: 'Successfully deleted author',
-        data: new DeletedAuthorId({ id: deleted.id })
+        data: new DeletedAuthorId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Author not found');
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Cannot delete author while books or series reference this author'
         );
@@ -264,59 +259,13 @@ export class AuthorsService {
     return {
       nameEn: dto.nameEn.trim(),
       nameRu: dto.nameRu.trim(),
-      nameTr: dto.nameTr.trim(),
       nameTk: dto.nameTk.trim(),
-      authorImage: this.normalizeOptionalText(dto.authorImage),
-      aboutAuthorEn: this.normalizeOptionalText(dto.aboutAuthorEn),
-      aboutAuthorRu: this.normalizeOptionalText(dto.aboutAuthorRu),
-      aboutAuthorTr: this.normalizeOptionalText(dto.aboutAuthorTr),
-      aboutAuthorTk: this.normalizeOptionalText(dto.aboutAuthorTk),
+      authorImage: normalizeOptionalText(dto.authorImage),
+      aboutAuthorEn: normalizeOptionalText(dto.aboutAuthorEn),
+      aboutAuthorRu: normalizeOptionalText(dto.aboutAuthorRu),
+      aboutAuthorTk: normalizeOptionalText(dto.aboutAuthorTk),
       birthYear: dto.birthYear,
       deathYear: dto.deathYear ?? null
     };
-  }
-
-  private normalizeOptionalText(
-    value: string | null | undefined
-  ): string | null {
-    if (value == null) return null;
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : null;
-  }
-
-  private handleDatabaseError(error: unknown, entityLabel: string): never {
-    if (this.isUniqueConstraintViolation(error)) {
-      throw new ConflictException(
-        `${entityLabel} cannot be created because an author with the same name already exists`
-      );
-    }
-    throw error;
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
-  }
-
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2002'
-    );
-  }
-
-  private isForeignKeyConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2003'
-    );
   }
 }

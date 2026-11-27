@@ -1,19 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { GENRE_NAME_MAX } from '../dto/create-genre.dto.js';
 
 export class Genre {
-  @ApiProperty({ example: 1, type: 'integer' })
+  @ApiProperty({ type: 'integer' })
   id: number;
 
-  @ApiProperty({ example: 'Science Fiction', maxLength: 150 })
+  @ApiProperty({ type: 'string', maxLength: GENRE_NAME_MAX })
   nameEn: string;
 
-  @ApiProperty({ example: 'Научная фантастика', maxLength: 150 })
+  @ApiProperty({ type: 'string', maxLength: GENRE_NAME_MAX })
   nameRu: string;
 
-  @ApiProperty({ example: 'Ylmy fantastika', maxLength: 150 })
-  nameTr: string;
-
-  @ApiProperty({ example: 'Ylmy fantastika', maxLength: 150 })
+  @ApiProperty({ type: 'string', maxLength: GENRE_NAME_MAX })
   nameTk: string;
 
   constructor(partial: Partial<Genre>) {

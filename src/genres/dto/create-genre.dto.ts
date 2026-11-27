@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 
-const GENRE_NAME_MAX = 150;
+export const GENRE_NAME_MAX = 150;
 
 function trimString(value: unknown): unknown {
   return typeof value === 'string' ? value.trim() : value;
@@ -10,7 +10,18 @@ function trimString(value: unknown): unknown {
 
 export class CreateGenreDto {
   @ApiProperty({
-    example: 'Science Fiction',
+    type: 'string',
+    minLength: 1,
+    maxLength: GENRE_NAME_MAX
+  })
+  @Transform(({ value }) => trimString(value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(GENRE_NAME_MAX)
+  nameTk: string;
+
+  @ApiProperty({
+    type: 'string',
     minLength: 1,
     maxLength: GENRE_NAME_MAX
   })
@@ -21,7 +32,7 @@ export class CreateGenreDto {
   nameEn: string;
 
   @ApiProperty({
-    example: 'Научная фантастика',
+    type: 'string',
     minLength: 1,
     maxLength: GENRE_NAME_MAX
   })
@@ -30,26 +41,4 @@ export class CreateGenreDto {
   @MinLength(1)
   @MaxLength(GENRE_NAME_MAX)
   nameRu: string;
-
-  @ApiProperty({
-    example: 'Ylmy fantastika',
-    minLength: 1,
-    maxLength: GENRE_NAME_MAX
-  })
-  @Transform(({ value }) => trimString(value))
-  @IsString()
-  @MinLength(1)
-  @MaxLength(GENRE_NAME_MAX)
-  nameTr: string;
-
-  @ApiProperty({
-    example: 'Ylmy fantastika',
-    minLength: 1,
-    maxLength: GENRE_NAME_MAX
-  })
-  @Transform(({ value }) => trimString(value))
-  @IsString()
-  @MinLength(1)
-  @MaxLength(GENRE_NAME_MAX)
-  nameTk: string;
 }

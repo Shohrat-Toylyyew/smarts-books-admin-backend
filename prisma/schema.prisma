@@ -39,7 +39,6 @@ enum Language {
   EN
   RU
   TK
-  TR
 }
 
 model User {
@@ -78,15 +77,13 @@ model AdminUser {
 
 model Author {
   id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameTk        String   @db.VarChar(255)
   nameEn        String   @db.VarChar(255)
   nameRu        String   @db.VarChar(255)
-  nameTr        String   @db.VarChar(255)
-  nameTk        String   @db.VarChar(255)
   authorImage   String?
+  aboutAuthorTk String?
   aboutAuthorEn String?
   aboutAuthorRu String?
-  aboutAuthorTr String?
-  aboutAuthorTk String?
   birthYear     Int
   deathYear     Int?
   books         Book[]
@@ -97,7 +94,6 @@ model Author {
   @@index([nameEn])
   @@index([nameRu])
   @@index([nameTk])
-  @@index([nameTr])
   @@index([birthYear])
   @@index([deathYear])
   @@map("authors")
@@ -105,13 +101,11 @@ model Author {
 
 model Serie {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameTk       String   @unique @db.VarChar(255)
   nameEn       String   @unique @db.VarChar(255)
   nameRu       String   @unique @db.VarChar(255)
-  nameTr       String   @unique @db.VarChar(255)
-  nameTk       String   @unique @db.VarChar(255)
   aboutSerieEn String?
   aboutSerieRu String?
-  aboutSerieTr String?
   aboutSerieTk String?
   books        Book[]
   startYear    Int?
@@ -132,7 +126,6 @@ model Genre {
   id     Int    @id @default(autoincrement())
   nameEn String @unique @db.VarChar(150)
   nameRu String @unique @db.VarChar(150)
-  nameTr String @unique @db.VarChar(150)
   nameTk String @unique @db.VarChar(150)
   books  Book[]
 
@@ -141,10 +134,9 @@ model Genre {
 
 model Book {
   id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameTk      String         @unique @db.VarChar(255)
   nameEn      String         @unique @db.VarChar(255)
   nameRu      String         @unique @db.VarChar(255)
-  nameTr      String         @unique @db.VarChar(255)
-  nameTk      String         @unique @db.VarChar(255)
   coverImage  String?
   aboutBookEn String?
   aboutBookRu String?

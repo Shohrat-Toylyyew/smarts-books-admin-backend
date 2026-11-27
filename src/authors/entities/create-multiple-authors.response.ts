@@ -5,7 +5,7 @@ export class MultipleAuthorsData {
   @ApiProperty({ type: [Author] })
   authors: Author[];
 
-  @ApiProperty({ example: 3, type: 'integer' })
+  @ApiProperty({ type: 'integer' })
   totalCount: number;
 
   constructor(partial: Partial<MultipleAuthorsData>) {
