@@ -22,7 +22,10 @@ import {
   DeleteSeriesResponse
 } from './entities/delete-series.response.js';
 import { GetSeriesByIdResponse } from './entities/get-series-by-id.response.js';
-import { UpdateSeriesResponse } from './entities/update-series.response.js';
+import {
+  UpdatedSerieId,
+  UpdateSeriesResponse
+} from './entities/update-series.response.js';
 import {
   CreatedSeriesIdsData,
   CreateMultipleSeriesResponse
@@ -187,16 +190,15 @@ export class SeriesService {
     if (dto.authorId !== undefined) data.authorId = dto.authorId ?? null;
 
     try {
-      const updated = await this.prisma.serie.update({
+      await this.prisma.serie.update({
         where: { id },
-        data,
-        select: SERIES_SELECT
+        data
       });
 
       return new UpdateSeriesResponse({
         status: 'success',
         message: 'Successfully updated series',
-        data: new Series(updated)
+        data: new UpdatedSerieId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {
@@ -208,15 +210,14 @@ export class SeriesService {
 
   async remove(id: string): Promise<DeleteSeriesResponse> {
     try {
-      const deleted = await this.prisma.serie.delete({
-        where: { id },
-        select: { id: true }
+      await this.prisma.serie.delete({
+        where: { id }
       });
 
       return new DeleteSeriesResponse({
         status: 'success',
         message: 'Successfully deleted series',
-        data: new DeletedSeriesId({ id: deleted.id })
+        data: new DeletedSeriesId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {

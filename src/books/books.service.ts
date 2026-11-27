@@ -14,28 +14,39 @@ import {
   BooksListData,
   GetAllBooksResponse
 } from './entities/get-all-books.response.js';
-import { CreateBookResponse } from './entities/create-book.response.js';
+import {
+  CreateBookResponse,
+  CreatedBookId
+} from './entities/create-book.response.js';
 import {
   DeletedBookId,
   DeleteBookResponse
 } from './entities/delete-book.response.js';
 import { GetBookByIdResponse } from './entities/get-book-by-id.response.js';
-import { UpdateBookResponse } from './entities/update-book.response.js';
 import {
-  CreateMultipleBooksResponse,
-  MultipleBooksData
+  UpdateBookResponse,
+  UpdatedBookId
+} from './entities/update-book.response.js';
+import {
+  CreatedBooksIdsData,
+  CreateMultipleBooksResponse
 } from './entities/create-multiple-books.response.js';
+import { omitKeys } from '../common/utils/object.util.js';
+import {
+  isForeignKeyConstraintViolation,
+  isRecordNotFound,
+  isUniqueConstraintViolation
+} from '../common/prisma/prisma-error.util.js';
+import { normalizeOptionalText } from '../common/utils/string.util.js';
 
 const BOOK_SELECT = {
   id: true,
   nameEn: true,
   nameRu: true,
-  nameTr: true,
   nameTk: true,
   coverImage: true,
   aboutBookEn: true,
   aboutBookRu: true,
-  aboutBookTr: true,
   aboutBookTk: true,
   publishYear: true,
   serieId: true,
@@ -45,22 +56,16 @@ const BOOK_SELECT = {
   updatedAt: true
 } as const;
 
-const BOOK_LIST_SELECT = Object.fromEntries(
-  Object.entries(BOOK_SELECT).filter(([key]) => !key.startsWith('aboutBook'))
-) as {
-  [
-    K in Exclude<
-      keyof typeof BOOK_SELECT,
-      'aboutBookEn' | 'aboutBookRu' | 'aboutBookTr' | 'aboutBookTk'
-    >
-  ]: (typeof BOOK_SELECT)[K];
-};
+const BOOK_LIST_SELECT = omitKeys(BOOK_SELECT, [
+  'aboutBookEn',
+  'aboutBookRu',
+  'aboutBookTk'
+]);
 
 interface BaseBookRow {
   id: string;
   nameEn: string;
   nameRu: string;
-  nameTr: string;
   nameTk: string;
   coverImage: string | null;
   publishYear: number | null;
@@ -74,7 +79,6 @@ interface BaseBookRow {
 interface BookRow extends BaseBookRow {
   aboutBookEn: string | null;
   aboutBookRu: string | null;
-  aboutBookTr: string | null;
   aboutBookTk: string | null;
 }
 
@@ -82,15 +86,13 @@ interface BookRow extends BaseBookRow {
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // --- Public CRUD Methods ---
-
   async findAll(query: GetBooksQueryDto): Promise<GetAllBooksResponse> {
     const { page, limit, search } = query;
     const skip = (page - 1) * limit;
 
     const where = search
       ? {
-          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+          OR: ['En', 'Ru', 'Tk'].map((lang) => ({
             [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
           }))
         }
@@ -121,13 +123,13 @@ export class BooksService {
     try {
       const book = await this.prisma.book.create({
         data: this.formatBookPayload(dto),
-        select: BOOK_SELECT
+        select: { id: true }
       });
 
       return new CreateBookResponse({
         status: 'success',
         message: 'Successfully created book',
-        data: this.mapToEntity(book)
+        data: new CreatedBookId({ id: book.id })
       });
     } catch (error) {
       this.handleDatabaseError(error, 'book');
@@ -142,7 +144,7 @@ export class BooksService {
         dto.books.map((bookDto) =>
           this.prisma.book.create({
             data: this.formatBookPayload(bookDto),
-            select: BOOK_SELECT
+            select: { id: true }
           })
         )
       );
@@ -150,8 +152,8 @@ export class BooksService {
       return new CreateMultipleBooksResponse({
         status: 'success',
         message: 'Successfully created multiple books',
-        data: new MultipleBooksData({
-          books: createdBooks.map((book) => this.mapToEntity(book)),
+        data: new CreatedBooksIdsData({
+          books: createdBooks.map((book) => new CreatedBookId({ id: book.id })),
           totalCount: createdBooks.length
         })
       });
@@ -170,52 +172,44 @@ export class BooksService {
   }
 
   async update(id: string, dto: UpdateBookDto): Promise<UpdateBookResponse> {
-    await this.findExisting(id);
-
     const data: Record<string, unknown> = {};
 
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
-    if (dto.nameTr !== undefined) data.nameTr = dto.nameTr.trim();
     if (dto.nameTk !== undefined) data.nameTk = dto.nameTk.trim();
     if (dto.coverImage !== undefined) {
-      data.coverImage = this.normalizeOptionalText(dto.coverImage);
+      data.coverImage = normalizeOptionalText(dto.coverImage);
     }
 
     if (dto.aboutBookEn !== undefined)
-      data.aboutBookEn = this.normalizeOptionalText(dto.aboutBookEn);
+      data.aboutBookEn = normalizeOptionalText(dto.aboutBookEn);
     if (dto.aboutBookRu !== undefined)
-      data.aboutBookRu = this.normalizeOptionalText(dto.aboutBookRu);
-    if (dto.aboutBookTr !== undefined)
-      data.aboutBookTr = this.normalizeOptionalText(dto.aboutBookTr);
+      data.aboutBookRu = normalizeOptionalText(dto.aboutBookRu);
     if (dto.aboutBookTk !== undefined)
-      data.aboutBookTk = this.normalizeOptionalText(dto.aboutBookTk);
+      data.aboutBookTk = normalizeOptionalText(dto.aboutBookTk);
 
     if (dto.publishYear !== undefined) data.publishYear = dto.publishYear;
     if (dto.serieId !== undefined) data.serieId = dto.serieId;
     if (dto.authorId !== undefined) data.authorId = dto.authorId;
-    if (dto.genreIds !== undefined) {
+    if (dto.genres !== undefined) {
       data.genres = {
-        set: dto.genreIds
-          ? dto.genreIds.map((genreId) => ({ id: genreId }))
-          : []
+        set: dto.genres ? dto.genres.map((genreId) => ({ id: genreId })) : []
       };
     }
 
     try {
-      const updated = await this.prisma.book.update({
+      await this.prisma.book.update({
         where: { id },
-        data,
-        select: BOOK_SELECT
+        data
       });
 
       return new UpdateBookResponse({
         status: 'success',
         message: 'Successfully updated book',
-        data: this.mapToEntity(updated)
+        data: new UpdatedBookId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Book not found');
       }
       this.handleDatabaseError(error, 'Book');
@@ -224,21 +218,20 @@ export class BooksService {
 
   async remove(id: string): Promise<DeleteBookResponse> {
     try {
-      const deleted = await this.prisma.book.delete({
-        where: { id },
-        select: { id: true }
+      await this.prisma.book.delete({
+        where: { id }
       });
 
       return new DeleteBookResponse({
         status: 'success',
         message: 'Successfully deleted book',
-        data: new DeletedBookId({ id: deleted.id })
+        data: new DeletedBookId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Book not found');
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Cannot delete book while related records reference it'
         );
@@ -246,8 +239,6 @@ export class BooksService {
       throw error;
     }
   }
-
-  // --- Private Helper & Mapping Methods ---
 
   private async findExisting(id: string): Promise<BookRow> {
     const book = await this.prisma.book.findUnique({
@@ -266,18 +257,16 @@ export class BooksService {
     return {
       nameEn: dto.nameEn.trim(),
       nameRu: dto.nameRu.trim(),
-      nameTr: dto.nameTr.trim(),
       nameTk: dto.nameTk.trim(),
-      coverImage: this.normalizeOptionalText(dto.coverImage),
-      aboutBookEn: this.normalizeOptionalText(dto.aboutBookEn),
-      aboutBookRu: this.normalizeOptionalText(dto.aboutBookRu),
-      aboutBookTr: this.normalizeOptionalText(dto.aboutBookTr),
-      aboutBookTk: this.normalizeOptionalText(dto.aboutBookTk),
+      coverImage: normalizeOptionalText(dto.coverImage),
+      aboutBookEn: normalizeOptionalText(dto.aboutBookEn),
+      aboutBookRu: normalizeOptionalText(dto.aboutBookRu),
+      aboutBookTk: normalizeOptionalText(dto.aboutBookTk),
       publishYear: dto.publishYear ?? null,
       serieId: dto.serieId ?? null,
       authorId: dto.authorId ?? null,
-      genres: dto.genreIds
-        ? { connect: dto.genreIds.map((id) => ({ id })) }
+      genres: dto.genres
+        ? { connect: dto.genres.map((genreId) => ({ id: genreId })) }
         : undefined
     };
   }
@@ -285,68 +274,28 @@ export class BooksService {
   private mapToEntity(book: BookRow): Book {
     return new Book({
       ...book,
-      genreIds: book.genres.map((g) => g.id)
+      genres: book.genres.map((g) => g.id)
     });
   }
 
-  private mapToListItemEntity(
-    book: Omit<
-      BookRow,
-      'aboutBookEn' | 'aboutBookRu' | 'aboutBookTr' | 'aboutBookTk'
-    >
-  ): BookListItem {
+  private mapToListItemEntity(book: BaseBookRow): BookListItem {
     return new BookListItem({
       ...book,
-      genreIds: book.genres.map((g) => g.id)
+      genres: book.genres.map((g) => g.id)
     });
-  }
-
-  private normalizeOptionalText(
-    value: string | null | undefined
-  ): string | null {
-    if (value == null) return null;
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : null;
   }
 
   private handleDatabaseError(error: unknown, entityLabel: string): never {
-    if (this.isUniqueConstraintViolation(error)) {
+    if (isUniqueConstraintViolation(error)) {
       throw new ConflictException(
         `${entityLabel} cannot be created because a book with the same name already exists`
       );
     }
-    if (this.isForeignKeyConstraintViolation(error)) {
+    if (isForeignKeyConstraintViolation(error)) {
       throw new ConflictException(
         `${entityLabel} cannot be created because the referenced serie, author or genres do not exist`
       );
     }
     throw error;
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
-  }
-
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2002'
-    );
-  }
-
-  private isForeignKeyConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2003'
-    );
   }
 }

@@ -9,7 +9,7 @@ import {
   MinLength
 } from 'class-validator';
 
-const BOOK_NAME_MAX_LENGTH = 255;
+export const BOOK_NAME_MAX_LENGTH = 255;
 
 export class CreateBookDto {
   @ApiProperty({
@@ -121,5 +121,5 @@ export class CreateBookDto {
   @IsArray()
   @Type(() => Number)
   @IsInt({ each: true })
-  genreIds?: number[] | null;
+  genres?: number[] | null;
 }

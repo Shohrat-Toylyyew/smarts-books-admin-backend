@@ -1,78 +1,70 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { BOOK_NAME_MAX_LENGTH } from '../dto/create-book.dto.js';
 
 export class Book {
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid'
   })
   id: string;
 
-  @ApiProperty({ example: '1984', maxLength: 255 })
+  @ApiProperty({ type: String, maxLength: BOOK_NAME_MAX_LENGTH })
   nameEn: string;
 
-  @ApiProperty({ example: '1984', maxLength: 255 })
+  @ApiProperty({ type: String, maxLength: BOOK_NAME_MAX_LENGTH })
   nameRu: string;
 
-  @ApiProperty({ example: '1984', maxLength: 255 })
-  nameTr: string;
-
-  @ApiProperty({ example: '1984', maxLength: 255 })
+  @ApiProperty({ type: String, maxLength: BOOK_NAME_MAX_LENGTH })
   nameTk: string;
 
   @ApiProperty({
-    example: 'https://example.com/books/1984.jpg',
+    type: String,
     nullable: true
   })
   coverImage: string | null;
 
   @ApiProperty({
-    example: 'A dystopian social science fiction novel.',
+    type: String,
     nullable: true
   })
   aboutBookEn: string | null;
 
   @ApiProperty({
-    example: 'Антиутопический роман.',
+    type: String,
     nullable: true
   })
   aboutBookRu: string | null;
 
   @ApiProperty({
-    example: 'A distopik bilim kurgu roman.',
-    nullable: true
-  })
-  aboutBookTr: string | null;
-
-  @ApiProperty({
-    example: 'Bir dystopiýa roman.',
+    type: String,
     nullable: true
   })
   aboutBookTk: string | null;
 
-  @ApiProperty({ example: 1949, type: 'integer', nullable: true })
+  @ApiProperty({ type: 'integer', nullable: true })
   publishYear: number | null;
 
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid',
     nullable: true
   })
   serieId: string | null;
 
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid',
     nullable: true
   })
   authorId: string | null;
 
-  @ApiProperty({ example: [1, 2], type: [Number], nullable: true })
-  genreIds: number[] | null;
+  @ApiProperty({ type: [Number], nullable: true })
+  genres: number[] | null;
 
-  @ApiProperty()
+  @ApiProperty({ type: Date })
   createdAt: Date;
 
-  @ApiProperty()
+  @ApiProperty({ type: Date })
   updatedAt: Date;
 
   constructor(partial: Partial<Book>) {
