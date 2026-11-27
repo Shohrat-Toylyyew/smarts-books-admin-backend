@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class DeletedBookId {
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid'
   })
   id: string;

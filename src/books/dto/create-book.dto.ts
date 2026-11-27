@@ -13,7 +13,7 @@ export const BOOK_NAME_MAX_LENGTH = 255;
 
 export class CreateBookDto {
   @ApiProperty({
-    example: '1984',
+    type: String,
     maxLength: BOOK_NAME_MAX_LENGTH
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -23,7 +23,7 @@ export class CreateBookDto {
   nameEn: string;
 
   @ApiProperty({
-    example: '1984',
+    type: String,
     maxLength: BOOK_NAME_MAX_LENGTH
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -33,17 +33,7 @@ export class CreateBookDto {
   nameRu: string;
 
   @ApiProperty({
-    example: '1984',
-    maxLength: BOOK_NAME_MAX_LENGTH
-  })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @MinLength(1)
-  @MaxLength(BOOK_NAME_MAX_LENGTH)
-  nameTr: string;
-
-  @ApiProperty({
-    example: '1984',
+    type: String,
     maxLength: BOOK_NAME_MAX_LENGTH
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -53,7 +43,7 @@ export class CreateBookDto {
   nameTk: string;
 
   @ApiPropertyOptional({
-    example: 'https://example.com/books/1984.jpg',
+    type: String,
     nullable: true
   })
   @IsOptional()
@@ -61,7 +51,7 @@ export class CreateBookDto {
   coverImage?: string | null;
 
   @ApiPropertyOptional({
-    example: 'A dystopian social science fiction novel.',
+    type: String,
     nullable: true
   })
   @IsOptional()
@@ -69,7 +59,7 @@ export class CreateBookDto {
   aboutBookEn?: string | null;
 
   @ApiPropertyOptional({
-    example: 'Антиутопический роман.',
+    type: String,
     nullable: true
   })
   @IsOptional()
@@ -77,29 +67,21 @@ export class CreateBookDto {
   aboutBookRu?: string | null;
 
   @ApiPropertyOptional({
-    example: 'A distopik bilim kurgu roman.',
-    nullable: true
-  })
-  @IsOptional()
-  @IsString()
-  aboutBookTr?: string | null;
-
-  @ApiPropertyOptional({
-    example: 'Bir dystopiýa roman.',
+    type: String,
     nullable: true
   })
   @IsOptional()
   @IsString()
   aboutBookTk?: string | null;
 
-  @ApiPropertyOptional({ example: 1949, type: 'integer', nullable: true })
+  @ApiPropertyOptional({ type: 'integer', nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   publishYear?: number | null;
 
   @ApiPropertyOptional({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid',
     nullable: true
   })
@@ -108,7 +90,7 @@ export class CreateBookDto {
   serieId?: string | null;
 
   @ApiPropertyOptional({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid',
     nullable: true
   })
@@ -116,7 +98,7 @@ export class CreateBookDto {
   @IsString()
   authorId?: string | null;
 
-  @ApiPropertyOptional({ example: [1, 2], type: [Number], nullable: true })
+  @ApiPropertyOptional({ type: [Number], nullable: true })
   @IsOptional()
   @IsArray()
   @Type(() => Number)
