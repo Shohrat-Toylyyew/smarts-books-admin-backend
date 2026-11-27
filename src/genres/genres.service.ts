@@ -10,10 +10,13 @@ import { CreateMultipleGenresDto } from './dto/create-multiple-genres.dto.js';
 import { GetGenresQueryDto } from './dto/get-genres-query.dto.js';
 import { UpdateGenreDto } from './dto/update-genre.dto.js';
 import { Genre } from './entities/genre.entity.js';
-import { CreateGenreResponse } from './entities/create-genre.response.js';
 import {
-  CreateMultipleGenresResponse,
-  MultipleGenresData
+  CreatedGenreId,
+  CreateGenreResponse
+} from './entities/create-genre.response.js';
+import {
+  CreatedGenresIdsData,
+  CreateMultipleGenresResponse
 } from './entities/create-multiple-genres.response.js';
 import {
   DeleteGenreResponse,
@@ -29,7 +32,6 @@ import {
   UpdateGenreResponse
 } from './entities/update-genre.response.js';
 import {
-  handleDatabaseError,
   isForeignKeyConstraintViolation,
   isRecordNotFound,
   isUniqueConstraintViolation
@@ -90,16 +92,16 @@ export class GenresService {
     try {
       const genre = await this.prisma.genre.create({
         data: this.formatGenrePayload(dto),
-        select: GENRE_SELECT
+        select: { id: true }
       });
 
       return new CreateGenreResponse({
         status: 'success',
         message: 'Successfully created genre',
-        data: new Genre(genre)
+        data: new CreatedGenreId({ id: genre.id })
       });
     } catch (error) {
-      handleDatabaseError(error, 'Genre');
+      this.handleDatabaseError(error, 'Genre');
     }
   }
 
@@ -111,7 +113,7 @@ export class GenresService {
         dto.genres.map((genreDto) =>
           this.prisma.genre.create({
             data: this.formatGenrePayload(genreDto),
-            select: GENRE_SELECT
+            select: { id: true }
           })
         )
       );
@@ -119,13 +121,15 @@ export class GenresService {
       return new CreateMultipleGenresResponse({
         status: 'success',
         message: 'Successfully created multiple genres',
-        data: new MultipleGenresData({
-          genres: createdGenres.map((genre) => new Genre(genre)),
+        data: new CreatedGenresIdsData({
+          genres: createdGenres.map(
+            (genre) => new CreatedGenreId({ id: genre.id })
+          ),
           totalCount: createdGenres.length
         })
       });
     } catch (error) {
-      handleDatabaseError(error, 'Genres');
+      this.handleDatabaseError(error, 'One or more genres');
     }
   }
 
@@ -167,7 +171,7 @@ export class GenresService {
       if (isRecordNotFound(error)) {
         throw new NotFoundException('Genre not found');
       }
-      handleDatabaseError(error, 'Genre', {
+      this.handleDatabaseError(error, 'Genre', {
         action: 'update'
       });
     }
@@ -216,5 +220,23 @@ export class GenresService {
       nameRu: dto.nameRu.trim(),
       nameTk: dto.nameTk.trim()
     };
+  }
+
+  private handleDatabaseError(
+    error: unknown,
+    entityLabel: string,
+    options: {
+      action?: 'create' | 'update';
+    } = {}
+  ): never {
+    if (isUniqueConstraintViolation(error)) {
+      const action = options.action ?? 'create';
+
+      throw new ConflictException(
+        `${entityLabel} cannot be ${action}d because a record with the same name already exists`
+      );
+    }
+
+    throw error;
   }
 }

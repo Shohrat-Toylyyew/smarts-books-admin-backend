@@ -13,7 +13,10 @@ import {
   AuthorsListData,
   GetAllAuthorsResponse
 } from './entities/get-all-authors.response.js';
-import { CreateAuthorResponse } from './entities/create-author.response.js';
+import {
+  CreateAuthorResponse,
+  CreatedAuthorId
+} from './entities/create-author.response.js';
 import {
   DeletedAuthorId,
   DeleteAuthorResponse
@@ -25,12 +28,11 @@ import {
 } from './entities/update-author.response.js';
 import { CreateMultipleAuthorsDto } from './dto/create-multiple-authors.dto.js';
 import {
-  CreateMultipleAuthorsResponse,
-  MultipleAuthorsData
+  CreatedAuthorsIdsData,
+  CreateMultipleAuthorsResponse
 } from './entities/create-multiple-authors.response.js';
 import { AuthorListItem } from './entities/author-list-item.entity.js';
 import {
-  handleDatabaseError,
   isForeignKeyConstraintViolation,
   isRecordNotFound,
   isUniqueConstraintViolation
@@ -114,16 +116,16 @@ export class AuthorsService {
     try {
       const author = await this.prisma.author.create({
         data: this.formatAuthorPayload(dto),
-        select: AUTHOR_SELECT
+        select: { id: true }
       });
 
       return new CreateAuthorResponse({
         status: 'success',
         message: 'Successfully created author',
-        data: new Author(author)
+        data: new CreatedAuthorId({ id: author.id })
       });
     } catch (error) {
-      handleDatabaseError(error, 'Author');
+      this.handleDatabaseError(error, 'Author');
     }
   }
 
@@ -135,7 +137,7 @@ export class AuthorsService {
         dto.authors.map((authorDto) =>
           this.prisma.author.create({
             data: this.formatAuthorPayload(authorDto),
-            select: AUTHOR_SELECT
+            select: { id: true }
           })
         )
       );
@@ -143,13 +145,15 @@ export class AuthorsService {
       return new CreateMultipleAuthorsResponse({
         status: 'success',
         message: 'Successfully created multiple authors',
-        data: new MultipleAuthorsData({
-          authors: createdAuthors.map((author) => new Author(author)),
+        data: new CreatedAuthorsIdsData({
+          authors: createdAuthors.map(
+            (author) => new CreatedAuthorId({ id: author.id })
+          ),
           totalCount: createdAuthors.length
         })
       });
     } catch (error) {
-      handleDatabaseError(error, 'Authors');
+      this.handleDatabaseError(error, 'One or more authors');
     }
   }
 
@@ -212,7 +216,7 @@ export class AuthorsService {
           'Author cannot be updated because related records reference it'
         );
       }
-      handleDatabaseError(error, 'Author', {
+      this.handleDatabaseError(error, 'Author', {
         action: 'update'
       });
     }
@@ -267,5 +271,23 @@ export class AuthorsService {
       birthYear: dto.birthYear,
       deathYear: dto.deathYear ?? null
     };
+  }
+
+  private handleDatabaseError(
+    error: unknown,
+    entityLabel: string,
+    options: {
+      action?: 'create' | 'update';
+    } = {}
+  ): never {
+    if (isUniqueConstraintViolation(error)) {
+      const action = options.action ?? 'create';
+
+      throw new ConflictException(
+        `${entityLabel} cannot be ${action}d because a record with the same name already exists`
+      );
+    }
+
+    throw error;
   }
 }

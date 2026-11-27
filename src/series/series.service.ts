@@ -13,7 +13,10 @@ import {
   SeriesListData,
   GetAllSeriesResponse
 } from './entities/get-all-series.response.js';
-import { CreateSeriesResponse } from './entities/create-series.response.js';
+import {
+  CreatedSerieId,
+  CreateSeriesResponse
+} from './entities/create-series.response.js';
 import {
   DeletedSeriesId,
   DeleteSeriesResponse
@@ -21,20 +24,24 @@ import {
 import { GetSeriesByIdResponse } from './entities/get-series-by-id.response.js';
 import { UpdateSeriesResponse } from './entities/update-series.response.js';
 import {
-  CreateMultipleSeriesResponse,
-  MultipleSeriesData
+  CreatedSeriesIdsData,
+  CreateMultipleSeriesResponse
 } from './entities/create-multiple-series.response.js';
 import { CreateMultipleSeriesDto } from './dto/create-multiple-series.dto.js';
+import { omitKeys } from '../common/utils/object.util.js';
+import {
+  isForeignKeyConstraintViolation,
+  isRecordNotFound,
+  isUniqueConstraintViolation
+} from '../common/prisma/prisma-error.util.js';
 
 const SERIES_SELECT = {
   id: true,
   nameEn: true,
   nameRu: true,
-  nameTr: true,
   nameTk: true,
   aboutSerieEn: true,
   aboutSerieRu: true,
-  aboutSerieTr: true,
   aboutSerieTk: true,
   startYear: true,
   endYear: true,
@@ -43,22 +50,16 @@ const SERIES_SELECT = {
   updatedAt: true
 } as const;
 
-const SERIES_LIST_SELECT = Object.fromEntries(
-  Object.entries(SERIES_SELECT).filter(([key]) => !key.startsWith('aboutSerie'))
-) as {
-  [
-    K in Exclude<
-      keyof typeof SERIES_SELECT,
-      'aboutSerieEn' | 'aboutSerieRu' | 'aboutSerieTr' | 'aboutSerieTk'
-    >
-  ]: (typeof SERIES_SELECT)[K];
-};
+const SERIES_LIST_SELECT = omitKeys(SERIES_SELECT, [
+  'aboutSerieEn',
+  'aboutSerieRu',
+  'aboutSerieTk'
+]);
 
 interface BaseSeriesRow {
   id: string;
   nameEn: string;
   nameRu: string;
-  nameTr: string;
   nameTk: string;
   startYear: number | null;
   endYear: number | null;
@@ -70,7 +71,6 @@ interface BaseSeriesRow {
 interface SeriesRow extends BaseSeriesRow {
   aboutSerieEn: string | null;
   aboutSerieRu: string | null;
-  aboutSerieTr: string | null;
   aboutSerieTk: string | null;
 }
 
@@ -84,7 +84,7 @@ export class SeriesService {
 
     const where = search
       ? {
-          OR: ['En', 'Ru', 'Tr', 'Tk'].map((lang) => ({
+          OR: ['En', 'Ru', 'Tk'].map((lang) => ({
             [`name${lang}`]: { contains: search, mode: 'insensitive' as const }
           }))
         }
@@ -115,13 +115,13 @@ export class SeriesService {
     try {
       const serie = await this.prisma.serie.create({
         data: this.formatSeriesPayload(dto),
-        select: SERIES_SELECT
+        select: { id: true }
       });
 
       return new CreateSeriesResponse({
         status: 'success',
         message: 'Successfully created series',
-        data: new Series(serie)
+        data: new CreatedSerieId({ id: serie.id })
       });
     } catch (error) {
       this.handleDatabaseError(error, 'Series');
@@ -136,7 +136,7 @@ export class SeriesService {
         dto.series.map((seriesDto) =>
           this.prisma.serie.create({
             data: this.formatSeriesPayload(seriesDto),
-            select: SERIES_SELECT
+            select: { id: true }
           })
         )
       );
@@ -144,8 +144,8 @@ export class SeriesService {
       return new CreateMultipleSeriesResponse({
         status: 'success',
         message: 'Successfully created multiple series',
-        data: new MultipleSeriesData({
-          series: createdSeries.map((s) => new Series(s)),
+        data: new CreatedSeriesIdsData({
+          series: createdSeries.map((s) => new CreatedSerieId({ id: s.id })),
           totalCount: createdSeries.length
         })
       });
@@ -168,12 +168,9 @@ export class SeriesService {
     id: string,
     dto: UpdateSeriesDto
   ): Promise<UpdateSeriesResponse> {
-    await this.findExisting(id);
-
     const data: Record<string, unknown> = {};
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
-    if (dto.nameTr !== undefined) data.nameTr = dto.nameTr.trim();
     if (dto.nameTk !== undefined) data.nameTk = dto.nameTk.trim();
     if (dto.aboutSerieEn !== undefined) {
       data.aboutSerieEn = this.normalizeOptionalText(dto.aboutSerieEn);
@@ -181,9 +178,7 @@ export class SeriesService {
     if (dto.aboutSerieRu !== undefined) {
       data.aboutSerieRu = this.normalizeOptionalText(dto.aboutSerieRu);
     }
-    if (dto.aboutSerieTr !== undefined) {
-      data.aboutSerieTr = this.normalizeOptionalText(dto.aboutSerieTr);
-    }
+
     if (dto.aboutSerieTk !== undefined) {
       data.aboutSerieTk = this.normalizeOptionalText(dto.aboutSerieTk);
     }
@@ -204,7 +199,7 @@ export class SeriesService {
         data: new Series(updated)
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Series not found');
       }
       this.handleDatabaseError(error, 'Series');
@@ -224,10 +219,10 @@ export class SeriesService {
         data: new DeletedSeriesId({ id: deleted.id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Series not found');
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Cannot delete series while related records reference it'
         );
@@ -253,11 +248,9 @@ export class SeriesService {
     return {
       nameEn: dto.nameEn.trim(),
       nameRu: dto.nameRu.trim(),
-      nameTr: dto.nameTr.trim(),
       nameTk: dto.nameTk.trim(),
       aboutSerieEn: this.normalizeOptionalText(dto.aboutSerieEn),
       aboutSerieRu: this.normalizeOptionalText(dto.aboutSerieRu),
-      aboutSerieTr: this.normalizeOptionalText(dto.aboutSerieTr),
       aboutSerieTk: this.normalizeOptionalText(dto.aboutSerieTk),
       startYear: dto.startYear ?? null,
       endYear: dto.endYear ?? null,
@@ -274,43 +267,16 @@ export class SeriesService {
   }
 
   private handleDatabaseError(error: unknown, entityLabel: string): never {
-    if (this.isUniqueConstraintViolation(error)) {
+    if (isUniqueConstraintViolation(error)) {
       throw new ConflictException(
         `${entityLabel} cannot be created because a series with the same name already exists`
       );
     }
-    if (this.isForeignKeyConstraintViolation(error)) {
+    if (isForeignKeyConstraintViolation(error)) {
       throw new ConflictException(
         `${entityLabel} cannot be created because the referenced author does not exist`
       );
     }
     throw error;
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
-  }
-
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2002'
-    );
-  }
-
-  private isForeignKeyConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2003'
-    );
   }
 }

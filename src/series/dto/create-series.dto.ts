@@ -8,11 +8,11 @@ import {
   MinLength
 } from 'class-validator';
 
-const SERIES_NAME_MAX_LENGTH = 255;
+export const SERIES_NAME_MAX_LENGTH = 255;
 
 export class CreateSeriesDto {
   @ApiProperty({
-    example: 'Harry Potter',
+    type: String,
     maxLength: SERIES_NAME_MAX_LENGTH
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -22,7 +22,7 @@ export class CreateSeriesDto {
   nameEn: string;
 
   @ApiProperty({
-    example: 'Гарри Поттер',
+    type: String,
     maxLength: SERIES_NAME_MAX_LENGTH
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -32,17 +32,7 @@ export class CreateSeriesDto {
   nameRu: string;
 
   @ApiProperty({
-    example: 'Harry Potter',
-    maxLength: SERIES_NAME_MAX_LENGTH
-  })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @MinLength(1)
-  @MaxLength(SERIES_NAME_MAX_LENGTH)
-  nameTr: string;
-
-  @ApiProperty({
-    example: 'Harry Potter',
+    type: String,
     maxLength: SERIES_NAME_MAX_LENGTH
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -52,7 +42,7 @@ export class CreateSeriesDto {
   nameTk: string;
 
   @ApiPropertyOptional({
-    example: 'A series of fantasy novels.',
+    type: String,
     nullable: true
   })
   @IsOptional()
@@ -60,7 +50,7 @@ export class CreateSeriesDto {
   aboutSerieEn?: string | null;
 
   @ApiPropertyOptional({
-    example: 'Серия фэнтези романов.',
+    type: String,
     nullable: true
   })
   @IsOptional()
@@ -68,35 +58,27 @@ export class CreateSeriesDto {
   aboutSerieRu?: string | null;
 
   @ApiPropertyOptional({
-    example: 'Fantastik romanlar seriyası.',
-    nullable: true
-  })
-  @IsOptional()
-  @IsString()
-  aboutSerieTr?: string | null;
-
-  @ApiPropertyOptional({
-    example: 'Fantasiýa romanlary serialogasy.',
+    type: String,
     nullable: true
   })
   @IsOptional()
   @IsString()
   aboutSerieTk?: string | null;
 
-  @ApiPropertyOptional({ example: 1997, type: 'integer', nullable: true })
+  @ApiPropertyOptional({ type: 'integer', nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   startYear?: number | null;
 
-  @ApiPropertyOptional({ example: 2007, type: 'integer', nullable: true })
+  @ApiPropertyOptional({ type: 'integer', nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   endYear?: number | null;
 
   @ApiPropertyOptional({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid',
     nullable: true
   })

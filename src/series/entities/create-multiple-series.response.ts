@@ -1,14 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Series } from './series.entity.js';
+import { CreatedSerieId } from './create-series.response.js';
 
-export class MultipleSeriesData {
-  @ApiProperty({ type: [Series] })
-  series: Series[];
+export class CreatedSeriesIdsData {
+  @ApiProperty({ type: [CreatedSerieId] })
+  series: CreatedSerieId[];
 
-  @ApiProperty({ example: 3, type: 'integer' })
+  @ApiProperty({ type: 'integer' })
   totalCount: number;
 
-  constructor(partial: Partial<MultipleSeriesData>) {
+  constructor(partial: Partial<CreatedSeriesIdsData>) {
     Object.assign(this, partial);
   }
 }
@@ -20,8 +20,8 @@ export class CreateMultipleSeriesResponse {
   @ApiProperty({ example: 'Successfully created multiple series' })
   message: string;
 
-  @ApiProperty({ type: MultipleSeriesData })
-  data: MultipleSeriesData;
+  @ApiProperty({ type: CreatedSeriesIdsData })
+  data: CreatedSeriesIdsData;
 
   constructor(partial: Partial<CreateMultipleSeriesResponse>) {
     Object.assign(this, partial);

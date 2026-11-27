@@ -1,41 +1,39 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { SERIES_NAME_MAX_LENGTH } from '../dto/create-series.dto.js';
 
 export class SeriesListItem {
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid'
   })
   id: string;
 
-  @ApiProperty({ example: 'Harry Potter', maxLength: 255 })
+  @ApiProperty({ type: String, maxLength: SERIES_NAME_MAX_LENGTH })
   nameEn: string;
 
-  @ApiProperty({ example: 'Гарри Поттер', maxLength: 255 })
+  @ApiProperty({ type: String, maxLength: SERIES_NAME_MAX_LENGTH })
   nameRu: string;
 
-  @ApiProperty({ example: 'Harry Potter', maxLength: 255 })
-  nameTr: string;
-
-  @ApiProperty({ example: 'Harry Potter', maxLength: 255 })
+  @ApiProperty({ type: String, maxLength: SERIES_NAME_MAX_LENGTH })
   nameTk: string;
 
-  @ApiProperty({ example: 1997, type: 'integer', nullable: true })
+  @ApiProperty({ type: 'integer', nullable: true })
   startYear: number | null;
 
-  @ApiProperty({ example: 2007, type: 'integer', nullable: true })
+  @ApiProperty({ type: 'integer', nullable: true })
   endYear: number | null;
 
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
+    type: String,
     format: 'uuid',
     nullable: true
   })
   authorId: string | null;
 
-  @ApiProperty()
+  @ApiProperty({ type: Date })
   createdAt: Date;
 
-  @ApiProperty()
+  @ApiProperty({ type: Date })
   updatedAt: Date;
 
   constructor(partial: Partial<SeriesListItem>) {

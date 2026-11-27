@@ -5,7 +5,7 @@ export class SeriesListData {
   @ApiProperty({ type: [SeriesListItem] })
   series: SeriesListItem[];
 
-  @ApiProperty({ example: 42, type: 'integer' })
+  @ApiProperty({ type: 'integer' })
   totalCount: number;
 
   constructor(partial: Partial<SeriesListData>) {

@@ -1,14 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Author } from './author.entity.js';
+import { CreatedAuthorId } from './create-author.response.js';
 
-export class MultipleAuthorsData {
-  @ApiProperty({ type: [Author] })
-  authors: Author[];
+export class CreatedAuthorsIdsData {
+  @ApiProperty({ type: [CreatedAuthorId] })
+  authors: CreatedAuthorId[];
 
   @ApiProperty({ type: 'integer' })
   totalCount: number;
 
-  constructor(partial: Partial<MultipleAuthorsData>) {
+  constructor(partial: Partial<CreatedAuthorsIdsData>) {
     Object.assign(this, partial);
   }
 }
@@ -20,8 +20,8 @@ export class CreateMultipleAuthorsResponse {
   @ApiProperty({ example: 'Successfully created multiple authors' })
   message: string;
 
-  @ApiProperty({ type: MultipleAuthorsData })
-  data: MultipleAuthorsData;
+  @ApiProperty({ type: CreatedAuthorsIdsData })
+  data: CreatedAuthorsIdsData;
 
   constructor(partial: Partial<CreateMultipleAuthorsResponse>) {
     Object.assign(this, partial);

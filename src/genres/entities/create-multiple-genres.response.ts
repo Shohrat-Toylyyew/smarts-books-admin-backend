@@ -1,14 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Genre } from './genre.entity.js';
+import { CreatedGenreId } from './create-genre.response.js';
 
-export class MultipleGenresData {
-  @ApiProperty({ type: [Genre] })
-  genres: Genre[];
+export class CreatedGenresIdsData {
+  @ApiProperty({ type: [CreatedGenreId] })
+  genres: CreatedGenreId[];
 
   @ApiProperty({ type: 'integer' })
   totalCount: number;
 
-  constructor(partial: Partial<MultipleGenresData>) {
+  constructor(partial: Partial<CreatedGenresIdsData>) {
     Object.assign(this, partial);
   }
 }
@@ -20,8 +20,8 @@ export class CreateMultipleGenresResponse {
   @ApiProperty({ example: 'Successfully created multiple genres' })
   message: string;
 
-  @ApiProperty({ type: MultipleGenresData })
-  data: MultipleGenresData;
+  @ApiProperty({ type: CreatedGenresIdsData })
+  data: CreatedGenresIdsData;
 
   constructor(partial: Partial<CreateMultipleGenresResponse>) {
     Object.assign(this, partial);
