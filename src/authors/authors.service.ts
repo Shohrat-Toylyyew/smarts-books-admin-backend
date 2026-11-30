@@ -167,7 +167,6 @@ export class AuthorsService {
     }
 
     const data: Record<string, unknown> = {};
-
     if (dto.nameEn !== undefined) data.nameEn = dto.nameEn.trim();
     if (dto.nameRu !== undefined) data.nameRu = dto.nameRu.trim();
     if (dto.nameTk !== undefined) data.nameTk = dto.nameTk.trim();
