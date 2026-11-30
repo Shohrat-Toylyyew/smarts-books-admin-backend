@@ -17,7 +17,16 @@ describe('UsersController', () => {
       controllers: [UsersController],
       providers: [
         { provide: UsersService, useValue: usersServiceMock },
-        { provide: JwtService, useValue: { verifyAsync: async () => ({ sub: '1', username: 'admin', type: 'admin' }) } }
+        {
+          provide: JwtService,
+          useValue: {
+            verifyAsync: async () => ({
+              sub: '1',
+              username: 'admin',
+              type: 'admin'
+            })
+          }
+        }
       ]
     }).compile();
 

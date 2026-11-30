@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from './user.entity.js';
 
-class UsersListData {
+export class UsersListData {
   @ApiProperty({ type: [User] })
   users: User[];
 

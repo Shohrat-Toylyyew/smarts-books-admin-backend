@@ -19,7 +19,16 @@ describe('BookFilesController', () => {
       controllers: [BookFilesController],
       providers: [
         { provide: BookFilesService, useValue: bookFilesServiceMock },
-        { provide: JwtService, useValue: { verifyAsync: async () => ({ sub: '1', username: 'admin', type: 'admin' }) } }
+        {
+          provide: JwtService,
+          useValue: {
+            verifyAsync: async () => ({
+              sub: '1',
+              username: 'admin',
+              type: 'admin'
+            })
+          }
+        }
       ]
     }).compile();
 

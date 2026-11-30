@@ -19,7 +19,16 @@ describe('AdminsController', () => {
       controllers: [AdminsController],
       providers: [
         { provide: AdminsService, useValue: adminsServiceMock },
-        { provide: JwtService, useValue: { verifyAsync: async () => ({ sub: '1', username: 'admin', type: 'admin' }) } }
+        {
+          provide: JwtService,
+          useValue: {
+            verifyAsync: async () => ({
+              sub: '1',
+              username: 'admin',
+              type: 'admin'
+            })
+          }
+        }
       ]
     }).compile();
 

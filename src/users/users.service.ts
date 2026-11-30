@@ -3,7 +3,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { GetUsersQueryDto } from './dto/get-users-query.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { User, UserId } from './entities/user.entity.js';
-import { GetAllUsersResponse } from './entities/get-all-users.response.js';
+import {
+  GetAllUsersResponse,
+  UsersListData
+} from './entities/get-all-users.response.js';
 import { GetUserByIdResponse } from './entities/get-user-by-id.response.js';
 import { UpdateUserStatusResponse } from './entities/update-user-status.response.js';
 import { isRecordNotFound } from '../common/prisma/prisma-error.util.js';
@@ -56,10 +59,10 @@ export class UsersService {
     return new GetAllUsersResponse({
       status: 'success',
       message: 'Successfully fetched all users',
-      data: {
+      data: new UsersListData({
         users: users.map((u) => new User(u)),
         totalCount
-      }
+      })
     });
   }
 
