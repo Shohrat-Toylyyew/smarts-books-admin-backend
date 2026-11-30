@@ -4,7 +4,7 @@ import { IsBoolean } from 'class-validator';
 export class UpdateUserStatusDto {
   @ApiProperty({
     example: true,
-    type: 'boolean'
+    type: Boolean
   })
   @IsBoolean()
   status: boolean;

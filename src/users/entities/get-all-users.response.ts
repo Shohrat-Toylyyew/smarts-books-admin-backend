@@ -5,7 +5,7 @@ class UsersListData {
   @ApiProperty({ type: [User] })
   users: User[];
 
-  @ApiProperty({ example: 42, type: 'integer' })
+  @ApiProperty({ type: Number })
   totalCount: number;
 
   constructor(partial: Partial<UsersListData>) {

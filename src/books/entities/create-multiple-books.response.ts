@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { CreatedBookId } from './create-book.response.js';
+import { BookId } from './book.entity.js';
 
 export class CreatedBooksIdsData {
-  @ApiProperty({ type: [CreatedBookId] })
-  books: CreatedBookId[];
+  @ApiProperty({ type: [BookId] })
+  books: BookId[];
 
-  @ApiProperty({ type: 'integer' })
+  @ApiProperty({ type: Number })
   totalCount: number;
 
   constructor(partial: Partial<CreatedBooksIdsData>) {

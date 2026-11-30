@@ -16,14 +16,15 @@ import {
   AdminsListData,
   GetAllAdminsResponse
 } from './entities/get-all-admins.response.js';
-import { Admin } from './entities/admin.entity.js';
+import { Admin, AdminId } from './entities/admin.entity.js';
 import { CreateAdminResponse } from './entities/create-admin.response.js';
 import { GetAdminByIdResponse } from './entities/get-admin-by-id.response.js';
 import { UpdateAdminResponse } from './entities/update-admin.response.js';
+import { DeleteAdminResponse } from './entities/delete-admin.response.js';
 import {
-  DeleteAdminResponse,
-  DeletedAdminId
-} from './entities/delete-admin.response.js';
+  isRecordNotFound,
+  isUniqueConstraintViolation
+} from '../common/prisma/prisma-error.util.js';
 
 const SALT_ROUNDS = 10;
 
@@ -146,16 +147,16 @@ export class AdminsService implements OnModuleInit {
           status: true,
           avatar
         },
-        select: ADMIN_SELECT
+        select: { id: true }
       });
 
       return new CreateAdminResponse({
         status: 'success',
         message: 'Successfully created admin',
-        data: new Admin(adminUser)
+        data: new AdminId({ id: adminUser.id })
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
+      if (isUniqueConstraintViolation(error)) {
         throw new ConflictException('Username is already taken');
       }
 
@@ -165,8 +166,6 @@ export class AdminsService implements OnModuleInit {
 
   // Inside update method:
   async update(id: string, dto: UpdateAdminDto): Promise<UpdateAdminResponse> {
-    const adminUser = await this.findExisting(id);
-
     const data: {
       username?: string;
       fullName?: string;
@@ -196,19 +195,18 @@ export class AdminsService implements OnModuleInit {
     }
 
     try {
-      const updated = await this.prisma.adminUser.update({
-        where: { id: adminUser.id },
-        data,
-        select: ADMIN_SELECT
+      await this.prisma.adminUser.update({
+        where: { id },
+        data
       });
 
-      return new GetAdminByIdResponse({
+      return new UpdateAdminResponse({
         status: 'success',
         message: 'Successfully updated admin',
-        data: new Admin(updated)
+        data: new AdminId({ id })
       });
     } catch (error) {
-      if (this.isUniqueConstraintViolation(error)) {
+      if (isUniqueConstraintViolation(error)) {
         throw new ConflictException('Username is already taken');
       }
 
@@ -227,18 +225,17 @@ export class AdminsService implements OnModuleInit {
 
   async remove(id: string): Promise<DeleteAdminResponse> {
     try {
-      const adminUser = await this.prisma.adminUser.delete({
-        where: { id },
-        select: { id: true }
+      await this.prisma.adminUser.delete({
+        where: { id }
       });
 
       return new DeleteAdminResponse({
         status: 'success',
         message: 'Successfully deleted admin user',
-        data: new DeletedAdminId({ id: adminUser.id })
+        data: new AdminId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('Admin not found');
       }
       throw error;
@@ -256,23 +253,5 @@ export class AdminsService implements OnModuleInit {
     }
 
     return admin as AdminRow;
-  }
-
-  private isUniqueConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2002'
-    );
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
   }
 }

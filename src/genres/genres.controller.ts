@@ -88,7 +88,7 @@ export class GenresController {
 
   @Get('get-genre-by-id/:id')
   @ApiOperation({ summary: 'Fetch a genre by numeric id' })
-  @ApiParam({ name: 'id', type: 'integer', example: 1 })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({
     type: GetGenreByIdResponse,
     description: 'Successfully fetched genre'
@@ -103,7 +103,7 @@ export class GenresController {
 
   @Patch('update-genre/:id')
   @ApiOperation({ summary: 'Update a genre (partial update)' })
-  @ApiParam({ name: 'id', type: 'integer', example: 1 })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({
     type: UpdateGenreResponse,
     description: 'Successfully updated genre'
@@ -122,7 +122,7 @@ export class GenresController {
   @Delete('delete-genre/:id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete a genre by numeric id' })
-  @ApiParam({ name: 'id', type: 'integer', example: 1 })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({
     type: DeleteGenreResponse,
     description: 'Successfully deleted genre'

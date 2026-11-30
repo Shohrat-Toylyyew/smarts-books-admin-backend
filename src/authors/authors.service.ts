@@ -8,24 +8,15 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAuthorDto } from './dto/create-author.dto.js';
 import { GetAuthorsQueryDto } from './dto/get-authors-query.dto.js';
 import { UpdateAuthorDto } from './dto/update-author.dto.js';
-import { Author } from './entities/author.entity.js';
+import { Author, AuthorId } from './entities/author.entity.js';
 import {
   AuthorsListData,
   GetAllAuthorsResponse
 } from './entities/get-all-authors.response.js';
-import {
-  CreateAuthorResponse,
-  CreatedAuthorId
-} from './entities/create-author.response.js';
-import {
-  DeletedAuthorId,
-  DeleteAuthorResponse
-} from './entities/delete-author.response.js';
+import { CreateAuthorResponse } from './entities/create-author.response.js';
+import { DeleteAuthorResponse } from './entities/delete-author.response.js';
 import { GetAuthorByIdResponse } from './entities/get-author-by-id.response.js';
-import {
-  UpdateAuthorResponse,
-  UpdatedAuthorId
-} from './entities/update-author.response.js';
+import { UpdateAuthorResponse } from './entities/update-author.response.js';
 import { CreateMultipleAuthorsDto } from './dto/create-multiple-authors.dto.js';
 import {
   CreatedAuthorsIdsData,
@@ -122,7 +113,7 @@ export class AuthorsService {
       return new CreateAuthorResponse({
         status: 'success',
         message: 'Successfully created author',
-        data: new CreatedAuthorId({ id: author.id })
+        data: new AuthorId({ id: author.id })
       });
     } catch (error) {
       this.handleDatabaseError(error, 'Author');
@@ -147,7 +138,7 @@ export class AuthorsService {
         message: 'Successfully created multiple authors',
         data: new CreatedAuthorsIdsData({
           authors: createdAuthors.map(
-            (author) => new CreatedAuthorId({ id: author.id })
+            (author) => new AuthorId({ id: author.id })
           ),
           totalCount: createdAuthors.length
         })
@@ -205,7 +196,7 @@ export class AuthorsService {
       return new UpdateAuthorResponse({
         status: 'success',
         message: 'Successfully updated author',
-        data: new UpdatedAuthorId({ id })
+        data: new AuthorId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {
@@ -231,7 +222,7 @@ export class AuthorsService {
       return new DeleteAuthorResponse({
         status: 'success',
         message: 'Successfully deleted author',
-        data: new DeletedAuthorId({ id })
+        data: new AuthorId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {

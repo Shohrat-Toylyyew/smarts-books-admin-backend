@@ -11,7 +11,7 @@ import {
 import { Transform, Type } from 'class-transformer';
 
 export class GetUsersQueryDto {
-  @ApiPropertyOptional({ example: 1, minimum: 1, default: 1 })
+  @ApiPropertyOptional({ minimum: 1, default: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -22,7 +22,7 @@ export class GetUsersQueryDto {
     default: 20,
     minimum: 1,
     maximum: 100,
-    type: 'integer'
+    type: Number
   })
   @Type(() => Number)
   @IsInt()
@@ -30,7 +30,7 @@ export class GetUsersQueryDto {
   @Max(100)
   limit: number = 20;
 
-  @ApiPropertyOptional({ minLength: 1, type: 'string' })
+  @ApiPropertyOptional({ minLength: 1, type: String })
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -39,7 +39,7 @@ export class GetUsersQueryDto {
 
   @ApiPropertyOptional({
     example: true,
-    type: 'boolean'
+    type: Boolean
   })
   @IsOptional()
   @Transform(({ value }) => {

@@ -30,10 +30,9 @@ export const ADMIN_PASSWORD = {
 
 export class CreateAdminDto {
   @ApiProperty({
-    example: 'a_amanow',
     minLength: USERNAME_MIN,
     maxLength: USERNAME_MAX,
-    type: 'string'
+    type: String
   })
   @IsString()
   @MinLength(USERNAME_MIN)
@@ -41,11 +40,10 @@ export class CreateAdminDto {
   username: string;
 
   @ApiProperty({
-    example: 'Aman Amanow',
     minLength: FULL_NAME_MIN,
     maxLength: FULL_NAME_MAX,
     description: 'First and last names, like in the passport',
-    type: 'string'
+    type: String
   })
   @IsString()
   @MinLength(FULL_NAME_MIN)
@@ -53,11 +51,10 @@ export class CreateAdminDto {
   fullName: string;
 
   @ApiProperty({
-    example: 's3cret-p4ssword',
     minLength: PASSWORD_MIN,
     maxLength: PASSWORD_MAX,
     format: 'password',
-    type: 'string'
+    type: String
   })
   @IsString()
   @MinLength(PASSWORD_MIN)
@@ -72,9 +69,8 @@ export class CreateAdminDto {
   role: Role;
 
   @ApiPropertyOptional({
-    example: 'https://example.com/images/admin/aman.jpg',
     description: 'URL or path to admin avatar image',
-    type: 'string'
+    type: String
   })
   @IsString()
   @IsOptional()

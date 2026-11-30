@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 
 export class GetAdminsQueryDto {
-  @ApiPropertyOptional({ minimum: 1, default: 1, type: 'integer' })
+  @ApiPropertyOptional({ minimum: 1, default: 1, type: Number })
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -21,7 +21,7 @@ export class GetAdminsQueryDto {
     default: 20,
     minimum: 1,
     maximum: 100,
-    type: 'integer'
+    type: Number
   })
   @Type(() => Number)
   @IsInt()
@@ -29,7 +29,7 @@ export class GetAdminsQueryDto {
   @Max(100)
   limit: number = 20;
 
-  @ApiPropertyOptional({ minLength: 1, type: 'string' })
+  @ApiPropertyOptional({ minLength: 1, type: String })
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -38,7 +38,7 @@ export class GetAdminsQueryDto {
 
   @ApiPropertyOptional({
     example: true,
-    type: 'boolean'
+    type: Boolean
   })
   @IsOptional()
   @Transform(({ value }) => {

@@ -23,7 +23,7 @@ export class BookListItem {
   })
   coverImage: string | null;
 
-  @ApiProperty({ type: 'integer', nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   publishYear: number | null;
 
   @ApiProperty({

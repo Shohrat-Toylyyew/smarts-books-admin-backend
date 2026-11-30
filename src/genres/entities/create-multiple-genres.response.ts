@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { CreatedGenreId } from './create-genre.response.js';
+import { GenreId } from './genre.entity.js';
 
 export class CreatedGenresIdsData {
-  @ApiProperty({ type: [CreatedGenreId] })
-  genres: CreatedGenreId[];
+  @ApiProperty({ type: [GenreId] })
+  genres: GenreId[];
 
-  @ApiProperty({ type: 'integer' })
+  @ApiProperty({ type: Number })
   totalCount: number;
 
   constructor(partial: Partial<CreatedGenresIdsData>) {

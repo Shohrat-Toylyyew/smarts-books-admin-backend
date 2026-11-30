@@ -5,7 +5,7 @@ export class AuthorsListData {
   @ApiProperty({ type: [AuthorListItem] })
   authors: AuthorListItem[];
 
-  @ApiProperty({ type: 'integer' })
+  @ApiProperty({ type: Number })
   totalCount: number;
 
   constructor(partial: Partial<AuthorsListData>) {

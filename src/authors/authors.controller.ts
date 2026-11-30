@@ -90,7 +90,7 @@ export class AuthorsController {
 
   @Get('get-author-by-id/:id')
   @ApiOperation({ summary: 'Fetch an author by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: GetAuthorByIdResponse,
     description: 'Successfully fetched author'
@@ -105,7 +105,7 @@ export class AuthorsController {
 
   @Patch('update-author/:id')
   @ApiOperation({ summary: 'Update an author (partial update)' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: UpdateAuthorResponse,
     description: 'Successfully updated author'
@@ -127,7 +127,7 @@ export class AuthorsController {
   @Delete('delete-author/:id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete an author by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: DeleteAuthorResponse,
     description: 'Successfully deleted author'

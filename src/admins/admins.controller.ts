@@ -71,7 +71,7 @@ export class AdminsController {
 
   @Get('get-admin-by-id/:id')
   @ApiOperation({ summary: 'Fetch one user by id' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: GetAdminByIdResponse,
     description: 'Successfully fetched admin'
@@ -84,7 +84,7 @@ export class AdminsController {
 
   @Patch('update-admin/:id')
   @ApiOperation({ summary: 'Update an admin (partial update)' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: UpdateAdminResponse,
     description: 'Successfully updated admin'
@@ -101,7 +101,7 @@ export class AdminsController {
   @Delete('delete-admin/:id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete an admin panel user by id' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: DeleteAdminResponse,
     description: 'Successfully deleted admin user'

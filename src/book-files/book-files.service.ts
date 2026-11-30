@@ -8,7 +8,7 @@ import { CreateBookFileDto } from './dto/create-book-file.dto.js';
 import { CreateMultipleBookFilesDto } from './dto/create-multiple-book-files.dto.js';
 import { GetBookFilesQueryDto } from './dto/get-book-files-query.dto.js';
 import { UpdateBookFileDto } from './dto/update-book-file.dto.js';
-import { BookFile } from './entities/book-file.entity.js';
+import { BookFile, BookFileId } from './entities/book-file.entity.js';
 import {
   BookFilesListData,
   GetAllBookFilesResponse
@@ -16,15 +16,16 @@ import {
 import { CreateBookFileResponse } from './entities/create-book-file.response.js';
 import {
   CreateMultipleBookFilesResponse,
-  MultipleBookFilesData
+  CreatedBookFileIdsData
 } from './entities/create-multiple-book-files.response.js';
-import {
-  DeletedBookFileId,
-  DeleteBookFileResponse
-} from './entities/delete-book-file.response.js';
+import { DeleteBookFileResponse } from './entities/delete-book-file.response.js';
 import { GetBookFileByIdResponse } from './entities/get-book-file-by-id.response.js';
 import { UpdateBookFileResponse } from './entities/update-book-file.response.js';
 import { FileStatus } from '../generated/prisma/enums.js';
+import {
+  isForeignKeyConstraintViolation,
+  isRecordNotFound
+} from '../common/prisma/prisma-error.util.js';
 
 const BOOK_FILE_SELECT = {
   id: true,
@@ -61,7 +62,7 @@ export class BookFilesService {
   private mapBookFileEntity(file: BookFileRow): BookFile {
     return new BookFile({
       ...file,
-      fileSizeByte: Number(file.fileSizeByte),
+      fileSizeByte: file.fileSizeByte,
       bookId: file.bookId ?? null,
       uploaderId: file.uploaderId ?? null
     });
@@ -113,16 +114,16 @@ export class BookFilesService {
           bookId: dto.bookId ?? null,
           uploaderId: dto.uploaderId ?? null
         },
-        select: BOOK_FILE_SELECT
+        select: { id: true }
       });
 
       return new CreateBookFileResponse({
         status: 'success',
         message: 'Book file created and accepted',
-        data: this.mapBookFileEntity(file)
+        data: new BookFileId({ id: file.id })
       });
     } catch (error) {
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Book file cannot be created because the referenced book or uploader does not exist'
         );
@@ -147,7 +148,7 @@ export class BookFilesService {
               bookId: fileDto.bookId ?? null,
               uploaderId: fileDto.uploaderId ?? null
             },
-            select: BOOK_FILE_SELECT
+            select: { id: true }
           })
         )
       );
@@ -155,13 +156,15 @@ export class BookFilesService {
       return new CreateMultipleBookFilesResponse({
         status: 'success',
         message: 'Successfully created multiple book files',
-        data: new MultipleBookFilesData({
-          bookFiles: createdFiles.map((file) => this.mapBookFileEntity(file)),
+        data: new CreatedBookFileIdsData({
+          bookFiles: createdFiles.map(
+            (file) => new BookFileId({ id: file.id })
+          ),
           totalCount: createdFiles.length
         })
       });
     } catch (error) {
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'One or more book files cannot be created because the referenced book or uploader does not exist'
         );
@@ -175,7 +178,7 @@ export class BookFilesService {
     return new GetBookFileByIdResponse({
       status: 'success',
       message: 'Successfully fetched book file',
-      data: this.mapBookFileEntity(file)
+      data: new BookFile(file)
     });
   }
 
@@ -183,8 +186,6 @@ export class BookFilesService {
     id: string,
     dto: UpdateBookFileDto
   ): Promise<UpdateBookFileResponse> {
-    await this.findExisting(id);
-
     const data: Record<string, unknown> = {};
 
     if (dto.fileUrl !== undefined) data.fileUrl = dto.fileUrl.trim();
@@ -198,22 +199,21 @@ export class BookFilesService {
     if (dto.uploaderId !== undefined) data.uploaderId = dto.uploaderId ?? null;
 
     try {
-      const updated = await this.prisma.bookFile.update({
+      await this.prisma.bookFile.update({
         where: { id },
-        data,
-        select: BOOK_FILE_SELECT
+        data
       });
 
       return new UpdateBookFileResponse({
         status: 'success',
         message: 'Successfully updated book file',
-        data: this.mapBookFileEntity(updated)
+        data: new BookFileId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException(`Book file with id ${id} was not found`);
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Book file cannot be updated because the referenced book or uploader does not exist'
         );
@@ -224,21 +224,20 @@ export class BookFilesService {
 
   async remove(id: string): Promise<DeleteBookFileResponse> {
     try {
-      const deleted = await this.prisma.bookFile.delete({
-        where: { id },
-        select: { id: true }
+      await this.prisma.bookFile.delete({
+        where: { id }
       });
 
       return new DeleteBookFileResponse({
         status: 'success',
         message: 'Successfully deleted book file',
-        data: new DeletedBookFileId({ id: deleted.id })
+        data: new BookFileId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException(`Book file with id ${id} was not found`);
       }
-      if (this.isForeignKeyConstraintViolation(error)) {
+      if (isForeignKeyConstraintViolation(error)) {
         throw new ConflictException(
           'Cannot delete book file while related records reference it'
         );
@@ -258,23 +257,5 @@ export class BookFilesService {
     }
 
     return file;
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
-  }
-
-  private isForeignKeyConstraintViolation(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2003'
-    );
   }
 }

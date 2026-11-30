@@ -77,7 +77,7 @@ async function bootstrap() {
   });
 
   const staticPlugin = await import('@fastify/static');
-  app.register(
+  await app.register(
     staticPlugin.default as unknown as FastifyPluginRegistration[0],
     {
       root: join(process.cwd(), 'uploads'),

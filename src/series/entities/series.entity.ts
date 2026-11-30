@@ -26,10 +26,10 @@ export class Series {
   @ApiProperty({ type: String, nullable: true })
   aboutSerieTk: string | null;
 
-  @ApiProperty({ type: 'integer', nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   startYear: number | null;
 
-  @ApiProperty({ type: 'integer', nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   endYear: number | null;
 
   @ApiProperty({
@@ -46,6 +46,18 @@ export class Series {
   updatedAt: Date;
 
   constructor(partial: Partial<Series>) {
+    Object.assign(this, partial);
+  }
+}
+
+export class SerieId {
+  @ApiProperty({
+    type: String,
+    format: 'uuid'
+  })
+  id: string;
+
+  constructor(partial: Partial<SerieId>) {
     Object.assign(this, partial);
   }
 }

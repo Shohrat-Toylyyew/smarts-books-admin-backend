@@ -6,19 +6,17 @@ import {
   IsOptional,
   IsString,
   IsUUID,
-  Min,
-  MaxLength
+  Min
 } from 'class-validator';
 import { BookFormat, Language } from '../../generated/prisma/enums.js';
 
 export class CreateBookFileDto {
-  @ApiProperty({ example: 'https://example.com/uploads/files/example.pdf' })
+  @ApiProperty({ type: String })
   @IsString()
-  @MaxLength(2048)
   fileUrl: string;
 
   @ApiProperty({
-    example: 1048576,
+    type: Number,
     minimum: 1,
     description: 'File size in bytes'
   })
@@ -34,20 +32,19 @@ export class CreateBookFileDto {
   @ApiPropertyOptional({ enum: Language, example: Language.EN })
   @IsOptional()
   @IsEnum(Language)
-  @MaxLength(20)
   language: Language;
 
   @ApiProperty({
-    format: 'uuid',
-    example: 'f6a3d6e1-58c1-4b2f-8d9f-3fcb1bdb1b11'
+    type: String,
+    format: 'uuid'
   })
   @IsUUID()
   @IsOptional()
   bookId?: string;
 
   @ApiProperty({
-    format: 'uuid',
-    example: 'c5b9f83a-a1b2-4b13-9e23-3a10f8d95d70'
+    type: String,
+    format: 'uuid'
   })
   @IsUUID()
   @IsOptional()

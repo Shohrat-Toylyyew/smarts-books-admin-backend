@@ -17,10 +17,10 @@ export class SeriesListItem {
   @ApiProperty({ type: String, maxLength: SERIES_NAME_MAX_LENGTH })
   nameTk: string;
 
-  @ApiProperty({ type: 'integer', nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   startYear: number | null;
 
-  @ApiProperty({ type: 'integer', nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   endYear: number | null;
 
   @ApiProperty({

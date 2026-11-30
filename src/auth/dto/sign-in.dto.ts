@@ -3,7 +3,7 @@ import { MaxLength, MinLength, IsString } from 'class-validator';
 
 export class SignInDto {
   @ApiProperty({
-    example: 'username',
+    type: String,
     minLength: 3,
     maxLength: 255
   })
@@ -13,7 +13,7 @@ export class SignInDto {
   username: string;
 
   @ApiProperty({
-    example: 's3cret_p4ssword',
+    type: String,
     minLength: 8,
     maxLength: 72,
     format: 'password'

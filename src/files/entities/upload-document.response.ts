@@ -8,7 +8,11 @@ export class UploadDocumentResponse {
   @ApiProperty({ example: 'documents/pdf/1793035918824-xyz.pdf' })
   filePath: string;
 
-  @ApiProperty({ example: 1048576, description: 'File size in bytes' })
+  @ApiProperty({
+    example: 1048576,
+    type: Number,
+    description: 'File size in bytes'
+  })
   fileSizeByte: number;
 
   @ApiProperty({

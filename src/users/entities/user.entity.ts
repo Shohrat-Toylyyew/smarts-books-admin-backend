@@ -1,31 +1,43 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class User {
-  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  @ApiProperty({ type: String, format: 'uuid' })
   id: string;
 
-  @ApiProperty({ example: 'johndoe' })
+  @ApiProperty({ type: String })
   username: string;
 
-  @ApiProperty({ example: 'John Doe' })
+  @ApiProperty({ type: String })
   fullName: string;
 
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ type: String, format: 'email' })
   email: string;
 
-  @ApiProperty({ nullable: true, example: 'https://example.com/avatar.jpg' })
+  @ApiProperty({ type: String, nullable: true })
   avatar: string | null;
 
-  @ApiProperty({ example: true, type: 'boolean' })
+  @ApiProperty({ type: Boolean })
   status: boolean;
 
-  @ApiProperty({ example: '2024-01-01T00:00:00Z' })
+  @ApiProperty({ type: Date })
   createdAt: Date;
 
-  @ApiProperty({ example: '2024-01-02T00:00:00Z' })
+  @ApiProperty({ type: Date })
   updatedAt: Date;
 
   constructor(partial: Partial<User>) {
+    Object.assign(this, partial);
+  }
+}
+
+export class UserId {
+  @ApiProperty({
+    type: String,
+    format: 'uuid'
+  })
+  id: string;
+
+  constructor(partial: Partial<UserId>) {
     Object.assign(this, partial);
   }
 }

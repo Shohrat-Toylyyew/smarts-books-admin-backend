@@ -37,7 +37,9 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('get-all-users')
-  @ApiOperation({ summary: 'List users with pagination, search and status filter' })
+  @ApiOperation({
+    summary: 'List users with pagination, search and status filter'
+  })
   @ApiOkResponse({
     type: GetAllUsersResponse,
     description: 'Successfully fetched all users'
@@ -49,7 +51,7 @@ export class UsersController {
 
   @Get('get-user-by-id/:id')
   @ApiOperation({ summary: 'Fetch a user by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: GetUserByIdResponse,
     description: 'Successfully fetched user'
@@ -64,12 +66,14 @@ export class UsersController {
 
   @Patch('update-user-status/:id')
   @ApiOperation({ summary: 'Update user status (ACCEPTED or BLOCKED)' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: UpdateUserStatusResponse,
     description: 'Successfully updated user status'
   })
-  @ApiBadRequestResponse({ description: 'Invalid user UUID or payload validation failed' })
+  @ApiBadRequestResponse({
+    description: 'Invalid user UUID or payload validation failed'
+  })
   @ApiNotFoundResponse({ description: 'User not found' })
   updateUserStatus(
     @Param('id', new ParseUUIDPipe()) id: string,

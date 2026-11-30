@@ -11,53 +11,53 @@ import {
 export const AUTHOR_NAME_MAX_LENGTH = 255;
 
 export class CreateAuthorDto {
-  @ApiProperty({ type: 'string', maxLength: AUTHOR_NAME_MAX_LENGTH })
+  @ApiProperty({ type: String, maxLength: AUTHOR_NAME_MAX_LENGTH })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MinLength(1)
   @MaxLength(AUTHOR_NAME_MAX_LENGTH)
   nameTk: string;
 
-  @ApiProperty({ type: 'string', maxLength: AUTHOR_NAME_MAX_LENGTH })
+  @ApiProperty({ type: String, maxLength: AUTHOR_NAME_MAX_LENGTH })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MinLength(1)
   @MaxLength(AUTHOR_NAME_MAX_LENGTH)
   nameEn: string;
 
-  @ApiProperty({ type: 'string', maxLength: AUTHOR_NAME_MAX_LENGTH })
+  @ApiProperty({ type: String, maxLength: AUTHOR_NAME_MAX_LENGTH })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MinLength(1)
   @MaxLength(AUTHOR_NAME_MAX_LENGTH)
   nameRu: string;
 
-  @ApiPropertyOptional({ type: 'string', nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @IsOptional()
   @IsString()
   authorImage?: string | null;
 
-  @ApiPropertyOptional({ type: 'string', nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @IsOptional()
   @IsString()
   aboutAuthorTk?: string | null;
 
-  @ApiPropertyOptional({ type: 'string', nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @IsOptional()
   @IsString()
   aboutAuthorEn?: string | null;
 
-  @ApiPropertyOptional({ type: 'string', nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @IsOptional()
   @IsString()
   aboutAuthorRu?: string | null;
 
-  @ApiProperty({ type: 'integer' })
+  @ApiProperty({ type: Number })
   @Type(() => Number)
   @IsInt()
   birthYear: number;
 
-  @ApiPropertyOptional({ type: 'integer', nullable: true })
+  @ApiPropertyOptional({ type: Number, nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

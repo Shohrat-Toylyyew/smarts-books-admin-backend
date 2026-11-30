@@ -5,7 +5,7 @@ export class BookFilesListData {
   @ApiProperty({ type: [BookFile] })
   bookFiles: BookFile[];
 
-  @ApiProperty({ example: 42, type: 'integer' })
+  @ApiProperty({ type: Number })
   totalCount: number;
 
   constructor(partial: Partial<BookFilesListData>) {

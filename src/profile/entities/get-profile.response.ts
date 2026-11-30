@@ -3,21 +3,21 @@ import { Role } from '../../generated/prisma/enums.js';
 
 export class ProfileData {
   @ApiProperty({
-    example: '123e4567-e89b-12d3-a456-426614174000',
+    type: String,
     format: 'uuid'
   })
   id: string;
 
-  @ApiProperty({ example: 'admin_user' })
+  @ApiProperty({ type: String })
   username: string;
 
-  @ApiProperty({ example: 'Aman Amanow' })
+  @ApiProperty({ type: String })
   fullName: string;
 
   @ApiProperty({ example: Role.ADMIN, enum: Role })
   role: Role;
 
-  @ApiProperty({ example: 'https://example.com/avatar.jpg', nullable: true })
+  @ApiProperty({ type: String, nullable: true })
   avatar: string | null;
 
   constructor(partial: Partial<ProfileData>) {

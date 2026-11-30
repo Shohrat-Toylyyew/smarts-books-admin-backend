@@ -17,6 +17,7 @@ export class UpdateBookFileDto extends PartialType(CreateBookFileDto) {
 
   @ApiPropertyOptional({
     minimum: 0,
+    type: Number,
     description: 'Administrative correction of download count'
   })
   @IsOptional()

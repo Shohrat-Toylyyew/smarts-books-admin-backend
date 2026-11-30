@@ -65,7 +65,8 @@ export class FileStorageService {
         .toFile(fullPath);
     } catch (error) {
       throw new BadRequestException(
-        'Invalid or unsupported image file. Please upload a valid image (JPEG, PNG, WebP, etc.).'
+        'Invalid or unsupported image file. Please upload a valid image (JPEG, PNG, WebP, etc.).',
+        { cause: error }
       );
     }
 

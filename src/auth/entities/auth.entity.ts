@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class Auth {
   @ApiProperty({
-    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+    type: String,
     description:
       'JWT access token for the admin panel, valid for 1 day; send it as `Authorization: Bearer <token>`'
   })

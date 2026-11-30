@@ -1,16 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { SerieId } from './series.entity.js';
 
-export class CreatedSerieId {
-  @ApiProperty({
-    type: String,
-    format: 'uuid'
-  })
-  id: string;
-
-  constructor(partial: Partial<CreatedSerieId>) {
-    Object.assign(this, partial);
-  }
-}
 export class CreateSeriesResponse {
   @ApiProperty({ example: 'success' })
   status: string;
@@ -18,8 +8,8 @@ export class CreateSeriesResponse {
   @ApiProperty({ example: 'Successfully created series' })
   message: string;
 
-  @ApiProperty({ type: CreatedSerieId })
-  data: CreatedSerieId;
+  @ApiProperty({ type: SerieId })
+  data: SerieId;
 
   constructor(partial: Partial<CreateSeriesResponse>) {
     Object.assign(this, partial);

@@ -91,7 +91,7 @@ export class BooksController {
 
   @Get('get-book-by-id/:id')
   @ApiOperation({ summary: 'Fetch a book by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: GetBookByIdResponse,
     description: 'Successfully fetched book'
@@ -106,7 +106,7 @@ export class BooksController {
 
   @Patch('update-book/:id')
   @ApiOperation({ summary: 'Update a book (partial update)' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: UpdateBookResponse,
     description: 'Successfully updated book'
@@ -128,7 +128,7 @@ export class BooksController {
   @Delete('delete-book/:id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete a book by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: DeleteBookResponse,
     description: 'Successfully deleted book'

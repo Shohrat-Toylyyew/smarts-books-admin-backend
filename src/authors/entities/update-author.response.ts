@@ -1,15 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-
-export class UpdatedAuthorId {
-  @ApiProperty({
-    format: 'uuid'
-  })
-  id: string;
-
-  constructor(partial: Partial<UpdatedAuthorId>) {
-    Object.assign(this, partial);
-  }
-}
+import { AuthorId } from './author.entity.js';
 
 export class UpdateAuthorResponse {
   @ApiProperty({ example: 'success' })
@@ -18,8 +8,8 @@ export class UpdateAuthorResponse {
   @ApiProperty({ example: 'Successfully updated author' })
   message: string;
 
-  @ApiProperty({ type: UpdatedAuthorId })
-  data: UpdatedAuthorId;
+  @ApiProperty({ type: AuthorId })
+  data: AuthorId;
 
   constructor(partial: Partial<UpdateAuthorResponse>) {
     Object.assign(this, partial);

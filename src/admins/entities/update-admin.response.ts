@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Admin } from './admin.entity.js';
+import { AdminId } from './admin.entity.js';
 
 export class UpdateAdminResponse {
   @ApiProperty({ example: 'success' })
@@ -8,8 +8,8 @@ export class UpdateAdminResponse {
   @ApiProperty({ example: 'Successfully updated admin' })
   message: string;
 
-  @ApiProperty({ type: Admin })
-  data: Admin;
+  @ApiProperty({ type: AdminId })
+  data: AdminId;
 
   constructor(partial: Partial<UpdateAdminResponse>) {
     Object.assign(this, partial);

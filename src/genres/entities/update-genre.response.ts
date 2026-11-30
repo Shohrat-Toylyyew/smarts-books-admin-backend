@@ -1,13 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { GenreId } from './genre.entity.js';
 
-export class UpdatedGenreId {
-  @ApiProperty({ type: 'integer' })
-  id: number;
-
-  constructor(partial: Partial<UpdatedGenreId>) {
-    Object.assign(this, partial);
-  }
-}
 export class UpdateGenreResponse {
   @ApiProperty({ example: 'success' })
   status: string;
@@ -15,8 +8,8 @@ export class UpdateGenreResponse {
   @ApiProperty({ example: 'Successfully updated genre' })
   message: string;
 
-  @ApiProperty({ type: UpdatedGenreId })
-  data: UpdatedGenreId;
+  @ApiProperty({ type: GenreId })
+  data: GenreId;
 
   constructor(partial: Partial<UpdateGenreResponse>) {
     Object.assign(this, partial);

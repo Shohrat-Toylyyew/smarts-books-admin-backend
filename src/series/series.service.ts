@@ -7,25 +7,16 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateSeriesDto } from './dto/create-series.dto.js';
 import { GetSeriesQueryDto } from './dto/get-series-query.dto.js';
 import { UpdateSeriesDto } from './dto/update-series.dto.js';
-import { Series } from './entities/series.entity.js';
+import { SerieId, Series } from './entities/series.entity.js';
 import { SeriesListItem } from './entities/series-list-item.entity.js';
 import {
   SeriesListData,
   GetAllSeriesResponse
 } from './entities/get-all-series.response.js';
-import {
-  CreatedSerieId,
-  CreateSeriesResponse
-} from './entities/create-series.response.js';
-import {
-  DeletedSeriesId,
-  DeleteSeriesResponse
-} from './entities/delete-series.response.js';
+import { CreateSeriesResponse } from './entities/create-series.response.js';
+import { DeleteSeriesResponse } from './entities/delete-series.response.js';
 import { GetSeriesByIdResponse } from './entities/get-series-by-id.response.js';
-import {
-  UpdatedSerieId,
-  UpdateSeriesResponse
-} from './entities/update-series.response.js';
+import { UpdateSeriesResponse } from './entities/update-series.response.js';
 import {
   CreatedSeriesIdsData,
   CreateMultipleSeriesResponse
@@ -124,7 +115,7 @@ export class SeriesService {
       return new CreateSeriesResponse({
         status: 'success',
         message: 'Successfully created series',
-        data: new CreatedSerieId({ id: serie.id })
+        data: new SerieId({ id: serie.id })
       });
     } catch (error) {
       this.handleDatabaseError(error, 'Series');
@@ -148,7 +139,7 @@ export class SeriesService {
         status: 'success',
         message: 'Successfully created multiple series',
         data: new CreatedSeriesIdsData({
-          series: createdSeries.map((s) => new CreatedSerieId({ id: s.id })),
+          series: createdSeries.map((s) => new SerieId({ id: s.id })),
           totalCount: createdSeries.length
         })
       });
@@ -198,7 +189,7 @@ export class SeriesService {
       return new UpdateSeriesResponse({
         status: 'success',
         message: 'Successfully updated series',
-        data: new UpdatedSerieId({ id })
+        data: new SerieId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {
@@ -217,7 +208,7 @@ export class SeriesService {
       return new DeleteSeriesResponse({
         status: 'success',
         message: 'Successfully deleted series',
-        data: new DeletedSeriesId({ id })
+        data: new SerieId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {

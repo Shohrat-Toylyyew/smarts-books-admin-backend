@@ -10,7 +10,7 @@ import {
 } from 'class-validator';
 
 export class GetSeriesQueryDto {
-  @ApiPropertyOptional({ minimum: 1, default: 1, type: 'integer' })
+  @ApiPropertyOptional({ minimum: 1, default: 1, type: Number })
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -20,7 +20,7 @@ export class GetSeriesQueryDto {
     minimum: 1,
     maximum: 100,
     default: 20,
-    type: 'integer'
+    type: Number
   })
   @Type(() => Number)
   @IsInt()
@@ -28,7 +28,7 @@ export class GetSeriesQueryDto {
   @Max(100)
   limit: number = 20;
 
-  @ApiPropertyOptional({ minLength: 1, type: 'string' })
+  @ApiPropertyOptional({ minLength: 1, type: String })
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()

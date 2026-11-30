@@ -10,7 +10,7 @@ export enum ImageCategory {
 
 export class UploadImageDto {
   @ApiProperty({
-    type: 'string',
+    type: String,
     format: 'binary',
     description: 'The image file to upload'
   })

@@ -10,7 +10,7 @@ function trimString(value: unknown): unknown {
 
 export class CreateGenreDto {
   @ApiProperty({
-    type: 'string',
+    type: String,
     minLength: 1,
     maxLength: GENRE_NAME_MAX
   })
@@ -21,7 +21,7 @@ export class CreateGenreDto {
   nameTk: string;
 
   @ApiProperty({
-    type: 'string',
+    type: String,
     minLength: 1,
     maxLength: GENRE_NAME_MAX
   })
@@ -32,7 +32,7 @@ export class CreateGenreDto {
   nameEn: string;
 
   @ApiProperty({
-    type: 'string',
+    type: String,
     minLength: 1,
     maxLength: GENRE_NAME_MAX
   })

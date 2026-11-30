@@ -7,17 +7,14 @@ import {
 import { IsEnum, IsOptional } from 'class-validator';
 
 export class BookFile {
-  @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
-    format: 'uuid'
-  })
+  @ApiProperty({ type: String, format: 'uuid' })
   id: string;
 
-  @ApiProperty({ example: 'https://example.com/books/1984.pdf' })
+  @ApiProperty({ type: String })
   fileUrl: string;
 
-  @ApiProperty({ type: 'integer', format: 'int64' })
-  fileSizeByte: number;
+  @ApiProperty({ type: BigInt, format: 'int64' })
+  fileSizeByte: bigint;
 
   @ApiProperty({ enum: BookFormat })
   @IsEnum(BookFormat)
@@ -30,28 +27,42 @@ export class BookFile {
   @ApiProperty({ enum: FileStatus })
   status: FileStatus;
 
-  @ApiProperty()
+  @ApiProperty({ type: Number })
   downloadCount: number;
 
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
-    format: 'uuid'
+    type: String,
+    format: 'uuid',
+    nullable: true
   })
   bookId: string | null;
 
   @ApiProperty({
-    example: '57d75e5f-9af0-4f11-93cc-afe89177260e',
-    format: 'uuid'
+    type: String,
+    format: 'uuid',
+    nullable: true
   })
   uploaderId: string | null;
 
-  @ApiProperty()
+  @ApiProperty({ type: Date })
   createdAt: Date;
 
-  @ApiProperty()
+  @ApiProperty({ type: Date })
   updatedAt: Date;
 
   constructor(partial: Partial<BookFile>) {
+    Object.assign(this, partial);
+  }
+}
+
+export class BookFileId {
+  @ApiProperty({
+    type: String,
+    format: 'uuid'
+  })
+  id: string;
+
+  constructor(partial: Partial<BookFileId>) {
     Object.assign(this, partial);
   }
 }

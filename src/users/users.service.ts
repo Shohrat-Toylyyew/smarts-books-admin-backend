@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { GetUsersQueryDto } from './dto/get-users-query.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
-import { User } from './entities/user.entity.js';
+import { User, UserId } from './entities/user.entity.js';
 import { GetAllUsersResponse } from './entities/get-all-users.response.js';
 import { GetUserByIdResponse } from './entities/get-user-by-id.response.js';
 import { UpdateUserStatusResponse } from './entities/update-user-status.response.js';
+import { isRecordNotFound } from '../common/prisma/prisma-error.util.js';
 
 const USER_SELECT = {
   id: true,
@@ -79,7 +80,7 @@ export class UsersService {
         data: new User(user)
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('User not found');
       }
       throw error;
@@ -91,31 +92,21 @@ export class UsersService {
     dto: UpdateUserStatusDto
   ): Promise<UpdateUserStatusResponse> {
     try {
-      const updated = await this.prisma.user.update({
+      await this.prisma.user.update({
         where: { id },
-        data: { status: dto.status },
-        select: USER_SELECT
+        data: { status: dto.status }
       });
 
       return new UpdateUserStatusResponse({
         status: 'success',
         message: 'Successfully updated user status',
-        data: new User(updated)
+        data: new UserId({ id })
       });
     } catch (error) {
-      if (this.isRecordNotFound(error)) {
+      if (isRecordNotFound(error)) {
         throw new NotFoundException('User not found');
       }
       throw error;
     }
-  }
-
-  private isRecordNotFound(error: unknown): boolean {
-    return (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error as { code?: unknown }).code === 'P2025'
-    );
   }
 }

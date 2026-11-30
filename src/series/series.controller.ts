@@ -93,7 +93,7 @@ export class SeriesController {
 
   @Get('get-series-by-id/:id')
   @ApiOperation({ summary: 'Fetch a series by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: GetSeriesByIdResponse,
     description: 'Successfully fetched series'
@@ -108,7 +108,7 @@ export class SeriesController {
 
   @Patch('update-series/:id')
   @ApiOperation({ summary: 'Update a series (partial update)' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: UpdateSeriesResponse,
     description: 'Successfully updated series'
@@ -130,7 +130,7 @@ export class SeriesController {
   @Delete('delete-series/:id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete a series by UUID' })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({
     type: DeleteSeriesResponse,
     description: 'Successfully deleted series'

@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class UploadDocumentDto {
   @ApiProperty({
-    type: 'string',
+    type: String,
     format: 'binary',
     description: 'The document file (EPUB, PDF, MOBI, AZW3, FB2, DJVU)'
   })

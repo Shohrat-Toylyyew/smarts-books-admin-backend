@@ -9,28 +9,19 @@ import { CreateGenreDto } from './dto/create-genre.dto.js';
 import { CreateMultipleGenresDto } from './dto/create-multiple-genres.dto.js';
 import { GetGenresQueryDto } from './dto/get-genres-query.dto.js';
 import { UpdateGenreDto } from './dto/update-genre.dto.js';
-import { Genre } from './entities/genre.entity.js';
-import {
-  CreatedGenreId,
-  CreateGenreResponse
-} from './entities/create-genre.response.js';
+import { Genre, GenreId } from './entities/genre.entity.js';
+import { CreateGenreResponse } from './entities/create-genre.response.js';
 import {
   CreatedGenresIdsData,
   CreateMultipleGenresResponse
 } from './entities/create-multiple-genres.response.js';
-import {
-  DeleteGenreResponse,
-  DeletedGenreId
-} from './entities/delete-genre.response.js';
+import { DeleteGenreResponse } from './entities/delete-genre.response.js';
 import {
   GenresListData,
   GetAllGenresResponse
 } from './entities/get-all-genres.response.js';
 import { GetGenreByIdResponse } from './entities/get-genre-by-id.response.js';
-import {
-  UpdatedGenreId,
-  UpdateGenreResponse
-} from './entities/update-genre.response.js';
+import { UpdateGenreResponse } from './entities/update-genre.response.js';
 import {
   isForeignKeyConstraintViolation,
   isRecordNotFound,
@@ -98,7 +89,7 @@ export class GenresService {
       return new CreateGenreResponse({
         status: 'success',
         message: 'Successfully created genre',
-        data: new CreatedGenreId({ id: genre.id })
+        data: new GenreId({ id: genre.id })
       });
     } catch (error) {
       this.handleDatabaseError(error, 'Genre');
@@ -122,9 +113,7 @@ export class GenresService {
         status: 'success',
         message: 'Successfully created multiple genres',
         data: new CreatedGenresIdsData({
-          genres: createdGenres.map(
-            (genre) => new CreatedGenreId({ id: genre.id })
-          ),
+          genres: createdGenres.map((genre) => new GenreId({ id: genre.id })),
           totalCount: createdGenres.length
         })
       });
@@ -165,7 +154,7 @@ export class GenresService {
       return new UpdateGenreResponse({
         status: 'success',
         message: 'Successfully updated genre',
-        data: new UpdatedGenreId({ id })
+        data: new GenreId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {
@@ -186,7 +175,7 @@ export class GenresService {
       return new DeleteGenreResponse({
         status: 'success',
         message: 'Successfully deleted genre',
-        data: new DeletedGenreId({ id })
+        data: new GenreId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {

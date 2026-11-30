@@ -8,25 +8,16 @@ import { CreateBookDto } from './dto/create-book.dto.js';
 import { GetBooksQueryDto } from './dto/get-books-query.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
 import { CreateMultipleBooksDto } from './dto/create-multiple-books.dto.js';
-import { Book } from './entities/book.entity.js';
+import { Book, BookId } from './entities/book.entity.js';
 import { BookListItem } from './entities/book-list-item.entity.js';
 import {
   BooksListData,
   GetAllBooksResponse
 } from './entities/get-all-books.response.js';
-import {
-  CreateBookResponse,
-  CreatedBookId
-} from './entities/create-book.response.js';
-import {
-  DeletedBookId,
-  DeleteBookResponse
-} from './entities/delete-book.response.js';
+import { CreateBookResponse } from './entities/create-book.response.js';
+import { DeleteBookResponse } from './entities/delete-book.response.js';
 import { GetBookByIdResponse } from './entities/get-book-by-id.response.js';
-import {
-  UpdateBookResponse,
-  UpdatedBookId
-} from './entities/update-book.response.js';
+import { UpdateBookResponse } from './entities/update-book.response.js';
 import {
   CreatedBooksIdsData,
   CreateMultipleBooksResponse
@@ -129,7 +120,7 @@ export class BooksService {
       return new CreateBookResponse({
         status: 'success',
         message: 'Successfully created book',
-        data: new CreatedBookId({ id: book.id })
+        data: new BookId({ id: book.id })
       });
     } catch (error) {
       this.handleDatabaseError(error, 'book');
@@ -153,7 +144,7 @@ export class BooksService {
         status: 'success',
         message: 'Successfully created multiple books',
         data: new CreatedBooksIdsData({
-          books: createdBooks.map((book) => new CreatedBookId({ id: book.id })),
+          books: createdBooks.map((book) => new BookId({ id: book.id })),
           totalCount: createdBooks.length
         })
       });
@@ -206,7 +197,7 @@ export class BooksService {
       return new UpdateBookResponse({
         status: 'success',
         message: 'Successfully updated book',
-        data: new UpdatedBookId({ id })
+        data: new BookId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {
@@ -225,7 +216,7 @@ export class BooksService {
       return new DeleteBookResponse({
         status: 'success',
         message: 'Successfully deleted book',
-        data: new DeletedBookId({ id })
+        data: new BookId({ id })
       });
     } catch (error) {
       if (isRecordNotFound(error)) {

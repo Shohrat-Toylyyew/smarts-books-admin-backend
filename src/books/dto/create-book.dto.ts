@@ -74,7 +74,7 @@ export class CreateBookDto {
   @IsString()
   aboutBookTk?: string | null;
 
-  @ApiPropertyOptional({ type: 'integer', nullable: true })
+  @ApiPropertyOptional({ type: Number, nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

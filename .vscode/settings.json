@@ -1,3 +1,8 @@
 {
-    "js/ts.experimental.useTsgo": false
+  "js/ts.experimental.useTsgo": false,
+  "oxc.enable.oxlint": true,
+  "oxc.lint.run": "onType",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  }
 }

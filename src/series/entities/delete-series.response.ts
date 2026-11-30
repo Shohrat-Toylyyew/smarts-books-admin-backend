@@ -1,15 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-
-export class DeletedSeriesId {
-  @ApiProperty({
-    format: 'uuid'
-  })
-  id: string;
-
-  constructor(partial: Partial<DeletedSeriesId>) {
-    Object.assign(this, partial);
-  }
-}
+import { SerieId } from './series.entity.js';
 
 export class DeleteSeriesResponse {
   @ApiProperty({ example: 'success' })
@@ -18,8 +8,8 @@ export class DeleteSeriesResponse {
   @ApiProperty({ example: 'Successfully deleted series' })
   message: string;
 
-  @ApiProperty({ type: DeletedSeriesId })
-  data: DeletedSeriesId;
+  @ApiProperty({ type: SerieId })
+  data: SerieId;
 
   constructor(partial: Partial<DeleteSeriesResponse>) {
     Object.assign(this, partial);

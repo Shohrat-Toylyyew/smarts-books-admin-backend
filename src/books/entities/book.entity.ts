@@ -41,7 +41,7 @@ export class Book {
   })
   aboutBookTk: string | null;
 
-  @ApiProperty({ type: 'integer', nullable: true })
+  @ApiProperty({ type: Number, nullable: true })
   publishYear: number | null;
 
   @ApiProperty({
@@ -68,6 +68,18 @@ export class Book {
   updatedAt: Date;
 
   constructor(partial: Partial<Book>) {
+    Object.assign(this, partial);
+  }
+}
+
+export class BookId {
+  @ApiProperty({
+    type: String,
+    format: 'uuid'
+  })
+  id: string;
+
+  constructor(partial: Partial<BookId>) {
     Object.assign(this, partial);
   }
 }
