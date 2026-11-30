@@ -4,7 +4,7 @@ import {
   FileStatus,
   Language
 } from '../../generated/prisma/enums.js';
-import { IsEnum, IsOptional } from 'class-validator';
+import { IsEnum } from 'class-validator';
 
 export class BookFile {
   @ApiProperty({ type: String, format: 'uuid' })
@@ -21,7 +21,6 @@ export class BookFile {
   format: BookFormat;
 
   @ApiProperty({ enum: Language, nullable: true })
-  @IsOptional()
   language: Language | null;
 
   @ApiProperty({ enum: FileStatus })
