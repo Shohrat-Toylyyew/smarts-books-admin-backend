@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayNotEmpty,
   IsArray,
   IsInt,
   IsOptional,
@@ -102,6 +103,7 @@ export class CreateBookDto {
 
   @ApiPropertyOptional({ type: [Number], nullable: true })
   @IsOptional()
+  @ArrayNotEmpty()
   @IsArray()
   @Type(() => Number)
   @IsInt({ each: true })

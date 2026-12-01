@@ -270,14 +270,14 @@ export class BooksService {
   private mapToEntity(book: BookRow): Book {
     return new Book({
       ...book,
-      genres: book.genres.map((g) => g.id)
+      genres: book.genres.length > 0 ? book.genres.map((g) => g.id) : null
     });
   }
 
   private mapToListItemEntity(book: BaseBookRow): BookListItem {
     return new BookListItem({
       ...book,
-      genres: book.genres.map((g) => g.id)
+      genres: book.genres.length > 0 ? book.genres.map((g) => g.id) : null
     });
   }
 
