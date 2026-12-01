@@ -28,7 +28,10 @@ import {
   isRecordNotFound,
   isUniqueConstraintViolation
 } from '../common/prisma/prisma-error.util.js';
-import { normalizeOptionalText } from '../common/utils/string.util.js';
+import {
+  normalizeOptionalText,
+  normalizeOptionalUuid
+} from '../common/utils/string.util.js';
 
 const BOOK_SELECT = {
   id: true,
@@ -180,8 +183,10 @@ export class BooksService {
       data.aboutBookTk = normalizeOptionalText(dto.aboutBookTk);
 
     if (dto.publishYear !== undefined) data.publishYear = dto.publishYear;
-    if (dto.serieId !== undefined) data.serieId = dto.serieId;
-    if (dto.authorId !== undefined) data.authorId = dto.authorId;
+    if (dto.serieId !== undefined)
+      data.serieId = normalizeOptionalUuid(dto.serieId);
+    if (dto.authorId !== undefined)
+      data.authorId = normalizeOptionalUuid(dto.authorId);
     if (dto.genres !== undefined) {
       data.genres = {
         set: dto.genres ? dto.genres.map((genreId) => ({ id: genreId })) : []
@@ -254,8 +259,8 @@ export class BooksService {
       aboutBookRu: normalizeOptionalText(dto.aboutBookRu),
       aboutBookTk: normalizeOptionalText(dto.aboutBookTk),
       publishYear: dto.publishYear ?? null,
-      serieId: dto.serieId ?? null,
-      authorId: dto.authorId ?? null,
+      serieId: normalizeOptionalUuid(dto.serieId),
+      authorId: normalizeOptionalUuid(dto.authorId),
       genres: dto.genres
         ? { connect: dto.genres.map((genreId) => ({ id: genreId })) }
         : undefined

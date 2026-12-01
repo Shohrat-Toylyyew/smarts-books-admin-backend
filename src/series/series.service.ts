@@ -23,6 +23,7 @@ import {
 } from './entities/create-multiple-series.response.js';
 import { CreateMultipleSeriesDto } from './dto/create-multiple-series.dto.js';
 import { omitKeys } from '../common/utils/object.util.js';
+import { normalizeOptionalUuid } from '../common/utils/string.util.js';
 import {
   isForeignKeyConstraintViolation,
   isRecordNotFound,
@@ -178,7 +179,7 @@ export class SeriesService {
     }
     if (dto.startYear !== undefined) data.startYear = dto.startYear ?? null;
     if (dto.endYear !== undefined) data.endYear = dto.endYear ?? null;
-    if (dto.authorId !== undefined) data.authorId = dto.authorId ?? null;
+    if (dto.authorId !== undefined) data.authorId = normalizeOptionalUuid(dto.authorId);
 
     try {
       await this.prisma.serie.update({
@@ -246,7 +247,7 @@ export class SeriesService {
       aboutSerieTk: this.normalizeOptionalText(dto.aboutSerieTk),
       startYear: dto.startYear ?? null,
       endYear: dto.endYear ?? null,
-      authorId: dto.authorId ?? null
+      authorId: normalizeOptionalUuid(dto.authorId)
     };
   }
 

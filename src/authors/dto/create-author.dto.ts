@@ -7,6 +7,8 @@ import {
   MaxLength,
   MinLength
 } from 'class-validator';
+import { IsAfter } from '../../common/decorators/is-after.decorator.js';
+import { IsNotFutureYear } from '../../common/decorators/is-not-future-year.decorator.js';
 
 export const AUTHOR_NAME_MAX_LENGTH = 255;
 
@@ -55,11 +57,14 @@ export class CreateAuthorDto {
   @ApiProperty({ type: Number })
   @Type(() => Number)
   @IsInt()
+  @IsNotFutureYear()
   birthYear: number;
 
   @ApiPropertyOptional({ type: Number, nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
+  @IsAfter('birthYear')
+  @IsNotFutureYear()
   deathYear?: number | null;
 }

@@ -7,6 +7,8 @@ import {
   MaxLength,
   MinLength
 } from 'class-validator';
+import { IsAfterOrEqual } from '../../common/decorators/is-after-or-equal.decorator.js';
+import { IsNotFutureYear } from '../../common/decorators/is-not-future-year.decorator.js';
 
 export const SERIES_NAME_MAX_LENGTH = 255;
 
@@ -69,12 +71,15 @@ export class CreateSeriesDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
+  @IsNotFutureYear()
   startYear?: number | null;
 
   @ApiPropertyOptional({ type: Number, nullable: true })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
+  @IsAfterOrEqual('startYear')
+  @IsNotFutureYear()
   endYear?: number | null;
 
   @ApiPropertyOptional({

@@ -8,6 +8,7 @@ import {
   MaxLength,
   MinLength
 } from 'class-validator';
+import { IsNotFutureYear } from '../../common/decorators/is-not-future-year.decorator.js';
 
 export const BOOK_NAME_MAX_LENGTH = 255;
 
@@ -78,6 +79,7 @@ export class CreateBookDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
+  @IsNotFutureYear()
   publishYear?: number | null;
 
   @ApiPropertyOptional({
