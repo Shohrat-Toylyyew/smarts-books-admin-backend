@@ -140,7 +140,6 @@ model Book {
   coverImage  String?
   aboutBookEn String?
   aboutBookRu String?
-  aboutBookTr String?
   aboutBookTk String?
   files       BookFile[]
   favoritedBy FavoriteBook[]
