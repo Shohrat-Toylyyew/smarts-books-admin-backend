@@ -32,7 +32,7 @@ export class CreateBookFileDto {
   @ApiPropertyOptional({ enum: Language, example: Language.EN })
   @IsOptional()
   @IsEnum(Language)
-  language: Language;
+  language?: Language | null;
 
   @ApiProperty({
     type: String,
@@ -40,7 +40,7 @@ export class CreateBookFileDto {
   })
   @IsUUID()
   @IsOptional()
-  bookId?: string;
+  bookId?: string | null;
 
   @ApiProperty({
     type: String,
@@ -48,5 +48,5 @@ export class CreateBookFileDto {
   })
   @IsUUID()
   @IsOptional()
-  uploaderId?: string;
+  uploaderId?: string | null;
 }

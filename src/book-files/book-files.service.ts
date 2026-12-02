@@ -44,7 +44,7 @@ const BOOK_FILE_SELECT = {
 interface BookFileRow {
   id: string;
   fileUrl: string;
-  fileSizeByte: bigint;
+  fileSizeByte: number;
   format: any;
   language: any;
   status: any;
@@ -107,7 +107,7 @@ export class BookFilesService {
       const file = await this.prisma.bookFile.create({
         data: {
           fileUrl: dto.fileUrl.trim(),
-          fileSizeByte: BigInt(dto.fileSizeByte),
+          fileSizeByte: dto.fileSizeByte,
           format: dto.format,
           language: dto.language ?? null,
           status: FileStatus.ACCEPTED,
@@ -141,7 +141,7 @@ export class BookFilesService {
           this.prisma.bookFile.create({
             data: {
               fileUrl: fileDto.fileUrl.trim(),
-              fileSizeByte: BigInt(fileDto.fileSizeByte),
+              fileSizeByte: fileDto.fileSizeByte,
               format: fileDto.format,
               language: fileDto.language ?? null,
               status: FileStatus.ACCEPTED,

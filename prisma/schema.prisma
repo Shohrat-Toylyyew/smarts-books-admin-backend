@@ -174,7 +174,7 @@ model FavoriteBook {
 model BookFile {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   fileUrl      String
-  fileSizeByte BigInt
+  fileSizeByte Int
   format       BookFormat
   language     Language?
 

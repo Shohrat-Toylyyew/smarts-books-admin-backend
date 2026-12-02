@@ -13,8 +13,8 @@ export class BookFile {
   @ApiProperty({ type: String })
   fileUrl: string;
 
-  @ApiProperty({ type: BigInt, format: 'int64' })
-  fileSizeByte: bigint;
+  @ApiProperty({ type: Number })
+  fileSizeByte: number;
 
   @ApiProperty({ enum: BookFormat })
   @IsEnum(BookFormat)
