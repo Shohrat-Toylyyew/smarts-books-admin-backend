@@ -189,8 +189,7 @@ export class BookFilesService {
     const data: Record<string, unknown> = {};
 
     if (dto.fileUrl !== undefined) data.fileUrl = dto.fileUrl.trim();
-    if (dto.fileSizeByte !== undefined)
-      data.fileSizeByte = BigInt(dto.fileSizeByte);
+    if (dto.fileSizeByte !== undefined) data.fileSizeByte = dto.fileSizeByte;
     if (dto.format !== undefined) data.format = dto.format;
     if (dto.language !== undefined) data.language = dto.language ?? null;
     if (dto.status !== undefined) data.status = dto.status;
