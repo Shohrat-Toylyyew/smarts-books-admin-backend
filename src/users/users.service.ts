@@ -49,7 +49,7 @@ export class UsersService {
       this.prisma.user.findMany({
         where,
         select: USER_SELECT,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { updatedAt: 'desc' },
         skip,
         take: limitNumber
       }),
