@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/libs/database",
+    "rootDir": "src",
+    "declarationDir": "../../dist/libs/database",
+    "paths": {
+      "@app/database/*": ["../src/*"],
+      "@app/common/*": ["../common/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "generated", "**/*.spec.ts"]
+}

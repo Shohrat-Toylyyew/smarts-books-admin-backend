@@ -3,3 +3,7 @@ allowBuilds:
   '@scarf/scarf': true
   better-sqlite3: false
   prisma: true
+
+packages:
+  - 'apps/*'
+  - 'libs/*'

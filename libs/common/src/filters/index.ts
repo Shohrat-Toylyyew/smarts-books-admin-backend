@@ -1,0 +1,1 @@
+export { FastifyPluginErrorFilter } from './fastify-plugin-error.filter.js';

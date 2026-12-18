@@ -7,6 +7,6 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     root: './',
-    include: ['**/*.spec.ts']
+    include: ['apps/**/*.spec.ts', 'libs/**/*.spec.ts']
   }
 });
